@@ -1,0 +1,1528 @@
+{
+  "format": "solidcraft/76",
+  "name": "safekiln.solidcraft",
+  "units": "mm",
+  "metadata": {
+    "description": "Two-part enclosure for the 100 x 100 mm board: a base with the relay in its own bay, and a lid with the display and encoder",
+    "license": "GPL-3.0-or-later",
+    "org.spdx": {
+      "SPDX-FileCopyrightText": "2026 Bitcrush Testing",
+      "SPDX-License-Identifier": "GPL-3.0-or-later"
+    },
+    "organization": "Bitcrush Testing",
+    "project": "Safe Kiln Controller"
+  },
+  "params": [
+    {
+      "name": "pcb_x",
+      "expr": "100 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "pcb_y",
+      "expr": "100 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "pcb_t",
+      "expr": "1.6 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "pcb_hole_inset",
+      "expr": "4.5 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "pcb_hole_d",
+      "expr": "3.2 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "pcb_gap",
+      "expr": "1 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "pcb_tall_part",
+      "expr": "24 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "relay_l",
+      "expr": "32 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "relay_w",
+      "expr": "27.6 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "relay_h",
+      "expr": "20.6 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "relay_gap",
+      "expr": "1.5 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "wall",
+      "expr": "2.4 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "floor_t",
+      "expr": "2.4 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "lid_t",
+      "expr": "2.4 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "standoff_h",
+      "expr": "8 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "corner_r",
+      "expr": "3 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "boss_d",
+      "expr": "7 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "boss_hole_d",
+      "expr": "2.5 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "insert_d",
+      "expr": "4.2 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "insert_h",
+      "expr": "5 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "vent_slot_w",
+      "expr": "3 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "vent_slot_h",
+      "expr": "14 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "vent_slot_pitch",
+      "expr": "7 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "vent_count",
+      "expr": "6",
+      "unit": "",
+      "model": false
+    },
+    {
+      "name": "oled_win_x",
+      "expr": "30 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "oled_win_y",
+      "expr": "60 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "oled_win_w",
+      "expr": "27 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "oled_win_h",
+      "expr": "15 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "enc_x",
+      "expr": "78 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "enc_y",
+      "expr": "30 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "enc_shaft_d",
+      "expr": "7.5 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "enc_nut_d",
+      "expr": "10 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "enc_nut_h",
+      "expr": "1.2 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "buzz_x",
+      "expr": "45 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "buzz_y",
+      "expr": "15 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "buzz_port_d",
+      "expr": "11 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "buzz_hole_d",
+      "expr": "1.6 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "buzz_hole_ring",
+      "expr": "7",
+      "unit": "",
+      "model": false
+    },
+    {
+      "name": "usb_y",
+      "expr": "20 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "usb_w",
+      "expr": "11 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "usb_h",
+      "expr": "5.5 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "cable_slot_w",
+      "expr": "60 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "cable_slot_h",
+      "expr": "12 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "pcb_bay_x",
+      "expr": "pcb_x + 2*pcb_gap",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "pcb_bay_y",
+      "expr": "pcb_y + 2*pcb_gap",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "relay_bay_x",
+      "expr": "relay_l + 2*relay_gap",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "relay_bay_y",
+      "expr": "relay_w + 2*relay_gap",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "barrier_t",
+      "expr": "wall",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "inner_x",
+      "expr": "pcb_bay_x + barrier_t + relay_bay_x",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "inner_y",
+      "expr": "max(pcb_bay_y, relay_bay_y)",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "inner_z",
+      "expr": "standoff_h + pcb_t + pcb_tall_part",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "outer_x",
+      "expr": "inner_x + 2*wall",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "outer_y",
+      "expr": "inner_y + 2*wall",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "outer_z",
+      "expr": "floor_t + inner_z",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "pcb_ox",
+      "expr": "-inner_x/2 + pcb_gap",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "pcb_oy",
+      "expr": "-inner_y/2 + pcb_gap",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "boss_inset",
+      "expr": "boss_d/2 + 0.6 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "lid_y",
+      "expr": "outer_y + 20 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "d36",
+      "expr": "(vent_slot_h) - (vent_slot_w)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d37",
+      "expr": "vent_slot_w",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d38",
+      "expr": "(vent_count - 1)*vent_slot_pitch/2",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d39",
+      "expr": "floor_t + inner_z/2",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d40",
+      "expr": "(vent_count - 1)*vent_slot_pitch/2",
+      "unit": "mm",
+      "model": true
+    }
+  ],
+  "features": [
+    {
+      "id": 1,
+      "name": "Base shell",
+      "suppressed": false,
+      "body_names": [
+        "Base"
+      ],
+      "requested_body_names": [
+        "Base"
+      ],
+      "param_names": [
+        "d1",
+        "d2",
+        "d3"
+      ],
+      "type": "box",
+      "corner": [
+        0.0,
+        0.0,
+        "outer_z/2"
+      ],
+      "length": "outer_x",
+      "width": "outer_y",
+      "height": "outer_z",
+      "operation": "new_body",
+      "centred": true
+    },
+    {
+      "id": 2,
+      "name": "Base corners",
+      "suppressed": false,
+      "param_names": [
+        "d4"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, -53.4, 0.0],
+          "max": [72.10000000000001, 53.4, 36.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, -53.4, 0.0],
+          "max": [72.10000000000001, 53.4, 36.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, -53.4, 0.0],
+          "max": [72.10000000000001, 53.4, 36.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, -53.4, 0.0],
+          "max": [72.10000000000001, 53.4, 36.0]
+        }
+      ],
+      "edge_names": [
+        "F1:-x|F1:-y",
+        "F1:+y|F1:-x",
+        "F1:+x|F1:-y",
+        "F1:+x|F1:+y"
+      ],
+      "type": "fillet",
+      "edges": [
+        [-72.1, -53.4, 18.0],
+        [-72.1, 53.4, 18.0],
+        [72.1, -53.4, 18.0],
+        [72.1, 53.4, 18.0]
+      ],
+      "radius": "corner_r",
+      "body": "Base",
+      "turn": "auto"
+    },
+    {
+      "id": 3,
+      "name": "Base cavity",
+      "suppressed": false,
+      "param_names": [
+        "d5",
+        "d6",
+        "d7"
+      ],
+      "participants": [
+        "Base"
+      ],
+      "type": "box",
+      "corner": [
+        0.0,
+        0.0,
+        "floor_t + (inner_z + 1 mm)/2"
+      ],
+      "length": "inner_x",
+      "width": "inner_y",
+      "height": "inner_z + 1 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 4,
+      "name": "Cavity corners",
+      "suppressed": false,
+      "param_names": [
+        "d8"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, -53.4, 0.0],
+          "max": [72.10000000000001, 53.4, 36.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, -53.4, 0.0],
+          "max": [72.10000000000001, 53.4, 36.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, -53.4, 0.0],
+          "max": [72.10000000000001, 53.4, 36.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, -53.4, 0.0],
+          "max": [72.10000000000001, 53.4, 36.0]
+        }
+      ],
+      "edge_names": [
+        "F3:-x|F3:-y",
+        "F3:+y|F3:-x",
+        "F3:+x|F3:-y",
+        "F3:+x|F3:+y"
+      ],
+      "type": "fillet",
+      "edges": [
+        [-69.7, -51.0, 20.0],
+        [-69.7, 51.0, 20.0],
+        [69.7, -51.0, 20.0],
+        [69.7, 51.0, 20.0]
+      ],
+      "radius": "max(corner_r - wall, 0.1 mm)",
+      "body": "Base",
+      "turn": "auto"
+    },
+    {
+      "id": 5,
+      "name": "Standoff",
+      "suppressed": false,
+      "param_names": [
+        "d9",
+        "d10"
+      ],
+      "participants": [
+        "Base"
+      ],
+      "type": "cylinder",
+      "base": [
+        "pcb_ox + pcb_hole_inset",
+        "pcb_oy + pcb_hole_inset",
+        "floor_t"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(pcb_hole_d + 3.2 mm) / 2",
+      "height": "standoff_h",
+      "operation": "join"
+    },
+    {
+      "id": 6,
+      "name": "Standoff pilot",
+      "suppressed": false,
+      "param_names": [
+        "d11",
+        "d12"
+      ],
+      "participants": [
+        "Base"
+      ],
+      "type": "cylinder",
+      "base": [
+        "pcb_ox + pcb_hole_inset",
+        "pcb_oy + pcb_hole_inset",
+        "floor_t"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(2.5 mm) / 2",
+      "height": "standoff_h",
+      "operation": "cut"
+    },
+    {
+      "id": 7,
+      "name": "Standoffs",
+      "suppressed": false,
+      "param_names": [
+        "d13",
+        "d14",
+        "d15",
+        "d16"
+      ],
+      "type": "pattern",
+      "features": [5, 6],
+      "pattern": {
+        "type": "rectangular",
+        "dir1": [1.0, 0.0, 0.0],
+        "count1": "2",
+        "spacing1": "pcb_x - 2*pcb_hole_inset",
+        "dir2": [0.0, 1.0, 0.0],
+        "count2": "2",
+        "spacing2": "pcb_y - 2*pcb_hole_inset"
+      }
+    },
+    {
+      "id": 8,
+      "name": "Boss",
+      "suppressed": false,
+      "param_names": [
+        "d17",
+        "d18"
+      ],
+      "participants": [
+        "Base"
+      ],
+      "type": "cylinder",
+      "base": [
+        "-inner_x/2 + boss_inset",
+        "-inner_y/2 + boss_inset",
+        "floor_t"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(boss_d) / 2",
+      "height": "inner_z",
+      "operation": "join"
+    },
+    {
+      "id": 9,
+      "name": "Boss insert",
+      "suppressed": false,
+      "param_names": [
+        "d19",
+        "d20"
+      ],
+      "participants": [
+        "Base"
+      ],
+      "type": "cylinder",
+      "base": [
+        "-inner_x/2 + boss_inset",
+        "-inner_y/2 + boss_inset",
+        "floor_t + inner_z - insert_h"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(insert_d) / 2",
+      "height": "insert_h",
+      "operation": "cut"
+    },
+    {
+      "id": 10,
+      "name": "Boss pilot",
+      "suppressed": false,
+      "param_names": [
+        "d21",
+        "d22"
+      ],
+      "participants": [
+        "Base"
+      ],
+      "type": "cylinder",
+      "base": [
+        "-inner_x/2 + boss_inset",
+        "-inner_y/2 + boss_inset",
+        "floor_t"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(boss_hole_d) / 2",
+      "height": "inner_z",
+      "operation": "cut"
+    },
+    {
+      "id": 11,
+      "name": "Bosses",
+      "suppressed": false,
+      "param_names": [
+        "d23",
+        "d24",
+        "d25",
+        "d26"
+      ],
+      "type": "pattern",
+      "features": [8, 9, 10],
+      "pattern": {
+        "type": "rectangular",
+        "dir1": [1.0, 0.0, 0.0],
+        "count1": "2",
+        "spacing1": "inner_x - 2*boss_inset",
+        "dir2": [0.0, 1.0, 0.0],
+        "count2": "2",
+        "spacing2": "inner_y - 2*boss_inset"
+      }
+    },
+    {
+      "id": 12,
+      "name": "Relay rib",
+      "suppressed": false,
+      "param_names": [
+        "d27",
+        "d28",
+        "d29"
+      ],
+      "participants": [
+        "Base"
+      ],
+      "type": "box",
+      "corner": [
+        "inner_x/2 - relay_bay_x/2",
+        0.0,
+        "floor_t + 1.5 mm"
+      ],
+      "length": "relay_bay_x",
+      "width": "relay_bay_y",
+      "height": "3 mm",
+      "operation": "join",
+      "centred": true
+    },
+    {
+      "id": 13,
+      "name": "Relay pocket",
+      "suppressed": false,
+      "param_names": [
+        "d30",
+        "d31",
+        "d32"
+      ],
+      "participants": [
+        "Base"
+      ],
+      "type": "box",
+      "corner": [
+        "inner_x/2 - relay_bay_x/2",
+        0.0,
+        "floor_t + 1.5 mm"
+      ],
+      "length": "relay_l + 0.6 mm",
+      "width": "relay_w + 0.6 mm",
+      "height": "3 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 14,
+      "name": "Barrier",
+      "suppressed": false,
+      "param_names": [
+        "d33",
+        "d34",
+        "d35"
+      ],
+      "participants": [
+        "Base"
+      ],
+      "type": "box",
+      "corner": [
+        "-inner_x/2 + pcb_bay_x + barrier_t/2",
+        0.0,
+        "floor_t + inner_z/2"
+      ],
+      "length": "barrier_t",
+      "width": "inner_y",
+      "height": "inner_z",
+      "operation": "join",
+      "centred": true
+    },
+    {
+      "id": 15,
+      "name": "Vent sketch",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "XZ"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "p1",
+            "pos": [-19.0, -13.7],
+            "fixed": false
+          },
+          {
+            "id": "p2",
+            "pos": [-19.0, -24.7],
+            "fixed": false
+          },
+          {
+            "id": "p3",
+            "pos": [-16.0, -24.7],
+            "fixed": false
+          },
+          {
+            "id": "p4",
+            "pos": [-16.0, -13.7],
+            "fixed": false
+          },
+          {
+            "id": "a1.center",
+            "pos": [-17.5, -24.7],
+            "fixed": false
+          },
+          {
+            "id": "a2.center",
+            "pos": [-17.5, -13.7],
+            "fixed": false
+          },
+          {
+            "id": "p5",
+            "pos": [-17.5, -19.2],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "a1",
+            "type": "arc",
+            "c": 5,
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "a2",
+            "type": "arc",
+            "c": 6,
+            "a": 4,
+            "b": 1,
+            "construction": false
+          },
+          {
+            "id": "l3",
+            "type": "line",
+            "a": 6,
+            "b": 5,
+            "construction": true
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "tangent",
+            "a": 0,
+            "b": 1
+          },
+          {
+            "id": "k2",
+            "type": "tangent",
+            "a": 2,
+            "b": 1
+          },
+          {
+            "id": "k3",
+            "type": "tangent",
+            "a": 0,
+            "b": 3
+          },
+          {
+            "id": "k4",
+            "type": "tangent",
+            "a": 2,
+            "b": 3
+          },
+          {
+            "id": "k5",
+            "type": "equal",
+            "a": 3,
+            "b": 1
+          },
+          {
+            "id": "k6",
+            "type": "midpoint",
+            "p": 7,
+            "l": 4
+          },
+          {
+            "id": "k7",
+            "type": "length",
+            "l": 0,
+            "value": 11.0,
+            "param": "d36"
+          },
+          {
+            "id": "k8",
+            "type": "diameter",
+            "c": 1,
+            "value": 3.0,
+            "param": "d37"
+          },
+          {
+            "id": "k9",
+            "type": "distance_x",
+            "p": 0,
+            "q": 7,
+            "value": 17.5,
+            "param": "d38"
+          },
+          {
+            "id": "k10",
+            "type": "distance_y",
+            "p": 0,
+            "q": 7,
+            "value": 19.2,
+            "param": "d39"
+          },
+          {
+            "id": "k11",
+            "type": "distance_x",
+            "p": 0,
+            "q": 6,
+            "value": 17.5,
+            "param": "d40"
+          }
+        ],
+        "counters": {
+          "a": 2,
+          "k": 11,
+          "l": 3,
+          "p": 5
+        }
+      }
+    },
+    {
+      "id": 16,
+      "name": "Vent",
+      "suppressed": false,
+      "param_names": [
+        "d41"
+      ],
+      "type": "extrude",
+      "sketch": 15,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "outer_y",
+        "convention": "total_distance",
+        "direction": "symmetric",
+        "through_all": true,
+        "through_all_to_corner": true
+      },
+      "operation": "cut",
+      "targets": [
+        "Base"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Vents",
+      "suppressed": false,
+      "param_names": [
+        "d42",
+        "d43"
+      ],
+      "type": "pattern",
+      "features": [16],
+      "pattern": {
+        "type": "rectangular",
+        "dir1": [1.0, 0.0, 0.0],
+        "count1": "vent_count",
+        "spacing1": "vent_slot_pitch"
+      }
+    },
+    {
+      "id": 18,
+      "name": "Cable slot",
+      "suppressed": false,
+      "param_names": [
+        "d44",
+        "d45",
+        "d46"
+      ],
+      "participants": [
+        "Base"
+      ],
+      "type": "box",
+      "corner": [
+        "-outer_x/2",
+        0.0,
+        "floor_t + standoff_h + pcb_t + cable_slot_h/2"
+      ],
+      "length": "wall*3",
+      "width": "cable_slot_w",
+      "height": "cable_slot_h",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 19,
+      "name": "Cable slot corners",
+      "suppressed": false,
+      "param_names": [
+        "d47"
+      ],
+      "edge_refs": [
+        {
+          "dir": [1.0, 0.0, 0.0],
+          "min": [-72.10000000000001, -53.40000000000001, 0.0],
+          "max": [72.10000000000001, 53.40000000000002, 36.00000000000001]
+        },
+        {
+          "dir": [1.0, 0.0, 0.0],
+          "min": [-72.10000000000001, -53.40000000000001, 0.0],
+          "max": [72.10000000000001, 53.40000000000002, 36.00000000000001]
+        },
+        {
+          "dir": [-1.0, 0.0, 0.0],
+          "min": [-72.10000000000001, -53.40000000000001, 0.0],
+          "max": [72.10000000000001, 53.40000000000002, 36.00000000000001]
+        },
+        {
+          "dir": [-1.0, 0.0, 0.0],
+          "min": [-72.10000000000001, -53.40000000000001, 0.0],
+          "max": [72.10000000000001, 53.40000000000002, 36.00000000000001]
+        }
+      ],
+      "edge_names": [
+        "F18:-y|F18:-z",
+        "F18:+z|F18:-y",
+        "F18:+y|F18:-z",
+        "F18:+y|F18:+z"
+      ],
+      "type": "fillet",
+      "edges": [
+        [-70.9, -30.0, 12.0],
+        [-70.9, -30.0, 24.0],
+        [-70.9, 30.0, 12.0],
+        [-70.9, 30.0, 24.0]
+      ],
+      "radius": "2 mm",
+      "body": "Base",
+      "turn": "auto"
+    },
+    {
+      "id": 20,
+      "name": "USB",
+      "suppressed": false,
+      "param_names": [
+        "d48",
+        "d49",
+        "d50"
+      ],
+      "participants": [
+        "Base"
+      ],
+      "type": "box",
+      "corner": [
+        "-outer_x/2",
+        "pcb_oy + usb_y",
+        "floor_t + standoff_h + pcb_t + usb_h/2"
+      ],
+      "length": "wall*3",
+      "width": "usb_w",
+      "height": "usb_h",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 21,
+      "name": "USB corners",
+      "suppressed": false,
+      "param_names": [
+        "d51"
+      ],
+      "edge_refs": [
+        {
+          "dir": [1.0, 0.0, 0.0],
+          "min": [-72.10000000000002, -53.40000000000001, 0.0],
+          "max": [72.10000000000001, 53.40000000000002, 36.00000000000001]
+        },
+        {
+          "dir": [1.0, 0.0, 0.0],
+          "min": [-72.10000000000002, -53.40000000000001, 0.0],
+          "max": [72.10000000000001, 53.40000000000002, 36.00000000000001]
+        }
+      ],
+      "edge_names": [
+        "F18:-z|F20:-y",
+        "F20:+z|F20:-y"
+      ],
+      "type": "fillet",
+      "edges": [
+        [-70.9, -35.5, 12.0],
+        [-70.9, -35.5, 17.5]
+      ],
+      "radius": "1 mm",
+      "body": "Base",
+      "turn": "auto"
+    },
+    {
+      "id": 22,
+      "name": "Lid plate",
+      "suppressed": false,
+      "body_names": [
+        "Lid"
+      ],
+      "requested_body_names": [
+        "Lid"
+      ],
+      "param_names": [
+        "d52",
+        "d53",
+        "d54"
+      ],
+      "type": "box",
+      "corner": [
+        0.0,
+        "lid_y",
+        "lid_t/2"
+      ],
+      "length": "outer_x",
+      "width": "outer_y",
+      "height": "lid_t",
+      "operation": "new_body",
+      "centred": true
+    },
+    {
+      "id": 23,
+      "name": "Lid corners",
+      "suppressed": false,
+      "param_names": [
+        "d55"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, 73.4, 0.0],
+          "max": [72.10000000000001, 180.2, 2.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, 73.4, 0.0],
+          "max": [72.10000000000001, 180.2, 2.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, 73.4, 0.0],
+          "max": [72.10000000000001, 180.2, 2.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, 73.4, 0.0],
+          "max": [72.10000000000001, 180.2, 2.4]
+        }
+      ],
+      "edge_names": [
+        "F22:-x|F22:-y",
+        "F22:+y|F22:-x",
+        "F22:+x|F22:-y",
+        "F22:+x|F22:+y"
+      ],
+      "type": "fillet",
+      "edges": [
+        [-72.1, 73.4, 1.2],
+        [-72.1, 180.2, 1.2],
+        [72.1, 73.4, 1.2],
+        [72.1, 180.2, 1.2]
+      ],
+      "radius": "corner_r",
+      "body": "Lid",
+      "turn": "auto"
+    },
+    {
+      "id": 24,
+      "name": "Lid lip",
+      "suppressed": false,
+      "param_names": [
+        "d56",
+        "d57",
+        "d58"
+      ],
+      "participants": [
+        "Lid"
+      ],
+      "type": "box",
+      "corner": [
+        0.0,
+        "lid_y",
+        "lid_t + 1.5 mm"
+      ],
+      "length": "inner_x - 0.4 mm",
+      "width": "inner_y - 0.4 mm",
+      "height": "3 mm",
+      "operation": "join",
+      "centred": true
+    },
+    {
+      "id": 25,
+      "name": "Lip corners",
+      "suppressed": false,
+      "param_names": [
+        "d59"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, 73.4, 0.0],
+          "max": [72.10000000000001, 180.2, 5.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, 73.4, 0.0],
+          "max": [72.10000000000001, 180.2, 5.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, 73.4, 0.0],
+          "max": [72.10000000000001, 180.2, 5.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, 73.4, 0.0],
+          "max": [72.10000000000001, 180.2, 5.4]
+        }
+      ],
+      "edge_names": [
+        "F24:-x|F24:-y",
+        "F24:+y|F24:-x",
+        "F24:+x|F24:-y",
+        "F24:+x|F24:+y"
+      ],
+      "type": "fillet",
+      "edges": [
+        [-69.5, 76.0, 3.9],
+        [-69.5, 177.6, 3.9],
+        [69.5, 76.0, 3.9],
+        [69.5, 177.6, 3.9]
+      ],
+      "radius": "max(corner_r - wall, 0.1 mm)",
+      "body": "Lid",
+      "turn": "auto"
+    },
+    {
+      "id": 26,
+      "name": "Lip boss clearance",
+      "suppressed": false,
+      "param_names": [
+        "d60",
+        "d61"
+      ],
+      "participants": [
+        "Lid"
+      ],
+      "type": "cylinder",
+      "base": [
+        "-inner_x/2 + boss_inset",
+        "lid_y - inner_y/2 + boss_inset",
+        "lid_t"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(boss_d + 0.6 mm) / 2",
+      "height": "3 mm",
+      "operation": "cut"
+    },
+    {
+      "id": 27,
+      "name": "Lid screw",
+      "suppressed": false,
+      "param_names": [
+        "d62",
+        "d63",
+        "d64"
+      ],
+      "face_names": [
+        "F26:bottom"
+      ],
+      "type": "hole",
+      "position": [-65.60000000000001, 79.89999999999999, 2.4],
+      "at": [
+        "-inner_x/2 + boss_inset",
+        "lid_y - inner_y/2 + boss_inset",
+        "lid_t"
+      ],
+      "direction": [-1.078381590082383e-16, 5.391907950411913e-17, -1.0],
+      "diameter": "3.4 mm",
+      "hole": {
+        "type": "countersink",
+        "cs_diameter": "6.4 mm",
+        "cs_angle": "73.74 deg"
+      }
+    },
+    {
+      "id": 28,
+      "name": "Lid screws",
+      "suppressed": false,
+      "param_names": [
+        "d65",
+        "d66",
+        "d67",
+        "d68"
+      ],
+      "type": "pattern",
+      "features": [26, 27],
+      "pattern": {
+        "type": "rectangular",
+        "dir1": [1.0, 0.0, 0.0],
+        "count1": "2",
+        "spacing1": "inner_x - 2*boss_inset",
+        "dir2": [0.0, 1.0, 0.0],
+        "count2": "2",
+        "spacing2": "inner_y - 2*boss_inset"
+      }
+    },
+    {
+      "id": 29,
+      "name": "OLED window",
+      "suppressed": false,
+      "param_names": [
+        "d69",
+        "d70",
+        "d71"
+      ],
+      "participants": [
+        "Lid"
+      ],
+      "type": "box",
+      "corner": [
+        "pcb_ox + oled_win_x",
+        "lid_y + pcb_oy + oled_win_y",
+        "(lid_t + 3 mm)/2"
+      ],
+      "length": "oled_win_w",
+      "width": "oled_win_h",
+      "height": "lid_t + 4 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 30,
+      "name": "OLED window corners",
+      "suppressed": false,
+      "param_names": [
+        "d72"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, 73.4, -1.8002318608193975e-16],
+          "max": [72.10000000000001, 180.2, 5.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, 73.4, -1.8002318608193975e-16],
+          "max": [72.10000000000001, 180.2, 5.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, 73.4, -1.8002318608193975e-16],
+          "max": [72.10000000000001, 180.2, 5.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-72.10000000000001, 73.4, -1.8002318608193975e-16],
+          "max": [72.10000000000001, 180.2, 5.4]
+        }
+      ],
+      "edge_names": [
+        "F29:-x|F29:-y",
+        "F29:+y|F29:-x",
+        "F29:+x|F29:-y",
+        "F29:+x|F29:+y"
+      ],
+      "type": "fillet",
+      "edges": [
+        [-52.2, 129.3, 1.2],
+        [-52.2, 144.3, 1.2],
+        [-25.200000000000003, 129.3, 1.2],
+        [-25.200000000000003, 144.3, 1.2]
+      ],
+      "radius": "1 mm",
+      "body": "Lid",
+      "turn": "auto"
+    },
+    {
+      "id": 31,
+      "name": "Encoder shaft",
+      "suppressed": false,
+      "param_names": [
+        "d73",
+        "d74"
+      ],
+      "participants": [
+        "Lid"
+      ],
+      "type": "cylinder",
+      "base": [
+        "pcb_ox + enc_x",
+        "lid_y + pcb_oy + enc_y",
+        0.0
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(enc_shaft_d) / 2",
+      "height": "lid_t + 3 mm",
+      "operation": "cut"
+    },
+    {
+      "id": 32,
+      "name": "Encoder nut",
+      "suppressed": false,
+      "param_names": [
+        "d75",
+        "d76"
+      ],
+      "participants": [
+        "Lid"
+      ],
+      "type": "cylinder",
+      "base": [
+        "pcb_ox + enc_x",
+        "lid_y + pcb_oy + enc_y",
+        "lid_t - enc_nut_h"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(enc_nut_d) / 2",
+      "height": "enc_nut_h",
+      "operation": "cut"
+    },
+    {
+      "id": 33,
+      "name": "Buzzer centre hole",
+      "suppressed": false,
+      "param_names": [
+        "d77",
+        "d78"
+      ],
+      "participants": [
+        "Lid"
+      ],
+      "type": "cylinder",
+      "base": [
+        "pcb_ox + buzz_x",
+        "lid_y + pcb_oy + buzz_y",
+        0.0
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(buzz_hole_d) / 2",
+      "height": "lid_t + 3 mm",
+      "operation": "cut"
+    },
+    {
+      "id": 34,
+      "name": "Buzzer ring hole",
+      "suppressed": false,
+      "param_names": [
+        "d79",
+        "d80"
+      ],
+      "participants": [
+        "Lid"
+      ],
+      "type": "cylinder",
+      "base": [
+        "pcb_ox + buzz_x + buzz_port_d/2 - buzz_hole_d",
+        "lid_y + pcb_oy + buzz_y",
+        0.0
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(buzz_hole_d) / 2",
+      "height": "lid_t + 3 mm",
+      "operation": "cut"
+    },
+    {
+      "id": 35,
+      "name": "Buzzer ring",
+      "suppressed": false,
+      "param_names": [
+        "d81",
+        "d82"
+      ],
+      "type": "pattern",
+      "features": [34],
+      "pattern": {
+        "type": "circular",
+        "origin": [
+          "pcb_ox + buzz_x",
+          "lid_y + pcb_oy + buzz_y",
+          0.0
+        ],
+        "axis": [0.0, 0.0, 1.0],
+        "count": "buzz_hole_ring",
+        "angle": "360 deg"
+      }
+    }
+  ],
+  "next_id": 36,
+  "next_component_color_index": 0,
+  "print_faces": {
+    "Base": {
+      "body": "Base",
+      "origin_feature": 1,
+      "name": "F1:-z",
+      "point": [0.0, 0.0, 0.0],
+      "certificate": {
+        "kind": "box",
+        "axis": 2,
+        "high": false
+      }
+    },
+    "Lid": {
+      "body": "Lid",
+      "origin_feature": 22,
+      "name": "F22:-z",
+      "point": [0.0, 0.0, 0.0],
+      "certificate": {
+        "kind": "box",
+        "axis": 2,
+        "high": false
+      }
+    }
+  }
+}

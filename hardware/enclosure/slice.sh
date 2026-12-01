@@ -2,12 +2,13 @@
 # SPDX-FileCopyrightText: 2026 Bitcrush Testing
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Render the enclosure and slice it for PLA on a Prusa, from .scad to G-code.
+# Render the enclosure and slice it for PLA on a Prusa, from the SolidCraft
+# designs to G-code.
 #
 #   ./slice.sh              the panel enclosure: shell, bezel, knob
 #   ./slice.sh knob         one part
 #   ./slice.sh mainsbase mainstop knob
-#                           the wall-mount housing (safekiln-mainsbox.scad)
+#                           the wall-mount housing (safekiln-mainsbox)
 #   ./slice.sh --stl-only   render, do not slice
 #
 # Output lands in build/. Nothing is committed from here.
@@ -30,18 +31,20 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$here"
 
-SCAD=${SCAD:-openscad}
+SOLIDCRAFT=${SOLIDCRAFT:-solidcraft-cli}
 PROFILE=${PROFILE:-pla-0.2mm.ini}
 OUT=${OUT:-build}
 
-# Each part names its model and the `part` value that model takes. The mains
+# Each part names its design and the body in it. The mains
 # housing is never in the default set: it holds live terminals, and the PLA
 # profile this script checks for is the wrong material for it (README.md).
 model_for() {
     case "$1" in
-    shell|bezel|knob) echo "safekiln-enclosure.scad $1" ;;
-    mainsbase)        echo "safekiln-mainsbox.scad base" ;;
-    mainstop)         echo "safekiln-mainsbox.scad top" ;;
+    shell)     echo "safekiln-enclosure.solidcraft.json Shell" ;;
+    bezel)     echo "safekiln-enclosure.solidcraft.json Bezel" ;;
+    knob)      echo "safekiln-enclosure.solidcraft.json Knob" ;;
+    mainsbase) echo "safekiln-mainsbox.solidcraft.json MainsBase" ;;
+    mainstop)  echo "safekiln-mainsbox.solidcraft.json MainsTop" ;;
     esac
 }
 
@@ -69,16 +72,15 @@ while [ $# -gt 0 ]; do
 done
 [ ${#parts[@]} -gt 0 ] || parts=(shell bezel knob)
 
-command -v "$SCAD" >/dev/null 2>&1 || {
-    echo "openscad is not on PATH." >&2
-    echo "  macOS:  brew install openscad" >&2
-    echo "  Debian: apt-get install openscad" >&2
+command -v "$SOLIDCRAFT" >/dev/null 2>&1 || {
+    echo "solidcraft-cli is not on PATH. It comes with SolidCraft;" >&2
+    echo "  or set SOLIDCRAFT=/path/to/solidcraft-cli." >&2
     exit 1
 }
 [ -f "$PROFILE" ] || { echo "no profile at $PROFILE" >&2; exit 1; }
 
 mkdir -p "$OUT"
-echo "openscad: $("$SCAD" --version 2>&1 | head -1)"
+echo "solidcraft: $("$SOLIDCRAFT" --version 2>&1 | head -1)"
 
 # --- per-part slicer arguments --------------------------------------------
 #
@@ -90,15 +92,17 @@ slicer_args_for() {
     case "$1" in
     shell) echo "--brim-width 3" ;;
     bezel) echo "--brim-width 0" ;;
-    # The knob is 25 mm across and 16 tall, so its first layer is small and
-    # its grip ends up at the top where any wobble shows. Slower first layer,
-    # and one more top layer than the profile for the face under a thumb.
+    # The knob is 25 mm across and 16 tall and prints bore up, so its first
+    # layer is small and is the face under a thumb. Slower first layer, and
+    # one more bottom layer than the profile for that face.
     knob)
-           echo "--brim-width 2 --first-layer-speed 15 --top-solid-layers 6" ;;
+           echo "--brim-width 2 --first-layer-speed 15 --bottom-solid-layers 5" ;;
     # The base is 185 mm across its ears and stands 77 mm tall on its back,
     # so it gets a brim like the shell. The top prints face-down and does not.
-    mainsbase) echo "--brim-width 3" ;;
-    mainstop)  echo "--brim-width 0" ;;
+    # Both are 218 mm long, which is more than the bed's 210 mm depth, so they
+    # are turned to lie along its 250 mm width.
+    mainsbase) echo "--brim-width 3 --rotate 90" ;;
+    mainstop)  echo "--brim-width 0 --rotate 90" ;;
     esac
 }
 
@@ -107,9 +111,15 @@ for p in "${parts[@]}"; do
     stl="$OUT/$p.stl"
     echo
     echo "=== $p ==="
-    read -r model scad_part <<<"$(model_for "$p")"
-    "$SCAD" -D "part=\"$scad_part\"" -o "$stl" "$model" 2>&1 \
-      | grep -E "WARNING|ERROR|Simple:|Volumes:" || true
+    read -r model body <<<"$(model_for "$p")"
+    # Each body is written lying on the face it prints on (its print face in
+    # the design), as ASCII so the checks below can read it. A feature that
+    # fails to rebuild fails the run and writes nothing.
+    rm -f "$stl"
+    printf '{"commands":[{"command":"file.export_stl","params":{"path":"%s","bodies":["%s"],"lay_on_print_faces":true,"ascii":true}}]}' \
+           "$here/$stl" "$body" \
+      | "$SOLIDCRAFT" run - --in "$model" --quiet \
+      || { echo "::error::$model did not rebuild; see the timeline in SolidCraft" >&2; fail=1; continue; }
 
     # A render that is not a closed solid slices into something unpredictable,
     # so it stops here rather than at the printer.
@@ -203,6 +213,6 @@ Before printing, two things worth a moment:
   settings.
 
   THE KNOB'S BORE IS THE ONE DIMENSION TO CHECK FIRST. Print the knob alone,
-  try it on the encoder, and adjust knob_bore in the .scad before committing
+  try it on the encoder, and adjust knob_bore in safekiln-enclosure before committing
   to the two large parts. It costs four minutes and saves two hours.
 NOTE

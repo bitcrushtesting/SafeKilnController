@@ -1,0 +1,2078 @@
+{
+  "format": "solidcraft/76",
+  "name": "safekiln-enclosure.solidcraft",
+  "units": "mm",
+  "metadata": {
+    "description": "Panel-mount enclosure: shell (prints open face up), bezel (face down) and knob (bore up)",
+    "license": "GPL-3.0-or-later",
+    "org.spdx": {
+      "SPDX-FileCopyrightText": "2026 Bitcrush Testing",
+      "SPDX-License-Identifier": "GPL-3.0-or-later"
+    },
+    "organization": "Bitcrush Testing",
+    "project": "Safe Kiln Controller"
+  },
+  "params": [
+    {
+      "name": "pcb_w",
+      "expr": "100 mm",
+      "unit": "mm",
+      "comment": "the board outline x; becomes the enclosure's depth",
+      "model": false
+    },
+    {
+      "name": "pcb_h",
+      "expr": "70 mm",
+      "unit": "mm",
+      "comment": "the board outline y; becomes the enclosure's height",
+      "model": false
+    },
+    {
+      "name": "pcb_t",
+      "expr": "1.6 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "pcb_hole_inset",
+      "expr": "4 mm",
+      "unit": "mm",
+      "comment": "proposed M3 centres, inset from each corner (HWR-24: the board has no holes yet)",
+      "model": false
+    },
+    {
+      "name": "h_terminal",
+      "expr": "11 mm",
+      "unit": "mm",
+      "comment": "MX126-5.0 body above the board; the tallest part, it sets the width",
+      "model": false
+    },
+    {
+      "name": "h_below",
+      "expr": "2.5 mm",
+      "unit": "mm",
+      "comment": "THT lead protrusion under the board. UNDERSTATED: the terminal pins protrude 3.5 mm; tracked as B6",
+      "model": false
+    },
+    {
+      "name": "enc_y",
+      "expr": "55.75 mm",
+      "unit": "mm",
+      "comment": "SW3, from the board's bottom edge",
+      "model": false
+    },
+    {
+      "name": "usb_y",
+      "expr": "23.9 mm",
+      "unit": "mm",
+      "comment": "J2, USB-C",
+      "model": false
+    },
+    {
+      "name": "dcin_y",
+      "expr": "11.1 mm",
+      "unit": "mm",
+      "comment": "J1, 5 V DC in",
+      "model": false
+    },
+    {
+      "name": "term_y_coil",
+      "expr": "11.25 mm",
+      "unit": "mm",
+      "comment": "J8",
+      "model": false
+    },
+    {
+      "name": "term_y_ssr",
+      "expr": "24.75 mm",
+      "unit": "mm",
+      "comment": "J6",
+      "model": false
+    },
+    {
+      "name": "term_y_lid",
+      "expr": "37.05 mm",
+      "unit": "mm",
+      "comment": "J9",
+      "model": false
+    },
+    {
+      "name": "term_y_ct",
+      "expr": "50.2 mm",
+      "unit": "mm",
+      "comment": "J10",
+      "model": false
+    },
+    {
+      "name": "term_y_tc1",
+      "expr": "61.75 mm",
+      "unit": "mm",
+      "comment": "J3",
+      "model": false
+    },
+    {
+      "name": "term_y_tc2",
+      "expr": "73.15 mm",
+      "unit": "mm",
+      "comment": "J7",
+      "model": false
+    },
+    {
+      "name": "oled_pcb_w",
+      "expr": "27 mm",
+      "unit": "mm",
+      "comment": "CHECK against the module bought",
+      "model": false
+    },
+    {
+      "name": "wall",
+      "expr": "2.4 mm",
+      "unit": "mm",
+      "comment": "3 perimeters at 0.45 mm",
+      "model": false
+    },
+    {
+      "name": "floor_t",
+      "expr": "2.4 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "clear_x",
+      "expr": "4 mm",
+      "unit": "mm",
+      "comment": "board edge to inner wall, operator side",
+      "model": false
+    },
+    {
+      "name": "clear_rear",
+      "expr": "6 mm",
+      "unit": "mm",
+      "comment": "behind the terminal blocks, for wire bend radius",
+      "model": false
+    },
+    {
+      "name": "clear_y",
+      "expr": "3 mm",
+      "unit": "mm",
+      "comment": "top and bottom",
+      "model": false
+    },
+    {
+      "name": "clear_z",
+      "expr": "3 mm",
+      "unit": "mm",
+      "comment": "across the board's thickness",
+      "model": false
+    },
+    {
+      "name": "in_d",
+      "expr": "pcb_w + clear_x + clear_rear",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "in_h",
+      "expr": "pcb_h + 2*clear_y",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "pcb_stack",
+      "expr": "h_below + pcb_t + h_terminal",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "pcb_z",
+      "expr": "h_below + pcb_t/2",
+      "unit": "mm",
+      "comment": "the board's mid-plane, from the wall",
+      "model": false
+    },
+    {
+      "name": "oled_lane",
+      "expr": "oled_pcb_w + 2*2 mm",
+      "unit": "mm",
+      "comment": "the display goes beside the board's column, so the box is as wide as both",
+      "model": false
+    },
+    {
+      "name": "in_w",
+      "expr": "pcb_stack + clear_z + oled_lane",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "bezel_t",
+      "expr": "3 mm",
+      "unit": "mm",
+      "comment": "the plate against the kiln's panel",
+      "model": false
+    },
+    {
+      "name": "bezel_lip",
+      "expr": "8 mm",
+      "unit": "mm",
+      "comment": "flange beyond the cut-out, all round",
+      "model": false
+    },
+    {
+      "name": "bezel_screw_d",
+      "expr": "3.4 mm",
+      "unit": "mm",
+      "comment": "M3 through the panel",
+      "model": false
+    },
+    {
+      "name": "corner_r",
+      "expr": "3 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "lip_h",
+      "expr": "3 mm",
+      "unit": "mm",
+      "comment": "the joint is a lip, not a butt seam",
+      "model": false
+    },
+    {
+      "name": "lip_t",
+      "expr": "wall/2",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "oled_window_w",
+      "expr": "25 mm",
+      "unit": "mm",
+      "comment": "CHECK: glass aperture",
+      "model": false
+    },
+    {
+      "name": "oled_window_h",
+      "expr": "14.5 mm",
+      "unit": "mm",
+      "comment": "CHECK",
+      "model": false
+    },
+    {
+      "name": "oled_window_off_y",
+      "expr": "3 mm",
+      "unit": "mm",
+      "comment": "CHECK: window centre above module centre",
+      "model": false
+    },
+    {
+      "name": "oled_hole_grid_x",
+      "expr": "23 mm",
+      "unit": "mm",
+      "comment": "CHECK: 4 x M2",
+      "model": false
+    },
+    {
+      "name": "oled_hole_grid_y",
+      "expr": "23.5 mm",
+      "unit": "mm",
+      "comment": "CHECK",
+      "model": false
+    },
+    {
+      "name": "oled_boss_h",
+      "expr": "4 mm",
+      "unit": "mm",
+      "comment": "standoff behind the bezel plate",
+      "model": false
+    },
+    {
+      "name": "knob_y",
+      "expr": "clear_y + enc_y",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "oled_x",
+      "expr": "pcb_stack + clear_z + oled_lane/2",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "oled_y",
+      "expr": "in_h/2",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "enc_shaft_d",
+      "expr": "7.6 mm",
+      "unit": "mm",
+      "comment": "EC11E 7 mm bushing; 7.6 needs no reaming",
+      "model": false
+    },
+    {
+      "name": "enc_boss_d",
+      "expr": "13 mm",
+      "unit": "mm",
+      "comment": "raised ring, keeps the knob off the paint",
+      "model": false
+    },
+    {
+      "name": "enc_boss_h",
+      "expr": "1.2 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "usb_cut_w",
+      "expr": "10 mm",
+      "unit": "mm",
+      "comment": "USB-C aperture, generous",
+      "model": false
+    },
+    {
+      "name": "usb_cut_h",
+      "expr": "4 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "dcin_cut",
+      "expr": "11 mm",
+      "unit": "mm",
+      "comment": "MX126-5.0-02 body, wire entry forward",
+      "model": false
+    },
+    {
+      "name": "knob_d",
+      "expr": "26 mm",
+      "unit": "mm",
+      "comment": "across the flutes",
+      "model": false
+    },
+    {
+      "name": "knob_h",
+      "expr": "16 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "knob_bore",
+      "expr": "6.15 mm",
+      "unit": "mm",
+      "comment": "CHECK on the first print: presses onto a splined EC11E shaft",
+      "model": false
+    },
+    {
+      "name": "knob_bore_h",
+      "expr": "12 mm",
+      "unit": "mm",
+      "comment": "leaves a 4 mm cap over the shaft",
+      "model": false
+    },
+    {
+      "name": "knob_flutes",
+      "expr": "8",
+      "unit": "",
+      "model": false
+    },
+    {
+      "name": "knob_flute_d",
+      "expr": "5 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "knob_skirt",
+      "expr": "1.5 mm",
+      "unit": "mm",
+      "comment": "thickness over the bore at the open end",
+      "model": false
+    },
+    {
+      "name": "bezel_y",
+      "expr": "in_h + 2*wall + 2*bezel_lip + 10 mm",
+      "unit": "mm",
+      "comment": "layout only: the bezel lies beside the shell, face down",
+      "model": false
+    },
+    {
+      "name": "knob_x",
+      "expr": "-knob_d - 10 mm",
+      "unit": "mm",
+      "comment": "layout only: the knob beside the shell",
+      "model": false
+    },
+    {
+      "name": "swd_x",
+      "expr": "82.73 mm",
+      "unit": "mm",
+      "comment": "J4, the supervisor's tag-connect, along the board from its left edge",
+      "model": false
+    },
+    {
+      "name": "swd_y",
+      "expr": "36.11 mm",
+      "unit": "mm",
+      "comment": "J4, from the board's bottom edge",
+      "model": false
+    },
+    {
+      "name": "swd_d",
+      "expr": "11 mm",
+      "unit": "mm",
+      "comment": "the opening for a TC2030 probe (HWR-19)",
+      "model": false
+    },
+    {
+      "name": "d48",
+      "expr": "swd_d",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d49",
+      "expr": "wall + clear_y + swd_y",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d50",
+      "expr": "floor_t + clear_x + swd_x",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d51",
+      "expr": "(sqrt(2) - 1.15) * (swd_d)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d52",
+      "expr": "1.15 * (swd_d) / 2",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d102",
+      "expr": "knob_d",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d103",
+      "expr": "knob_d + 10 mm",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d104",
+      "expr": "0 mm",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d107",
+      "expr": "1.5 mm",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d108",
+      "expr": "0.75 mm",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d109",
+      "expr": "knob_d + 10 mm + (knob_d/2 - 1.2 mm)*sin(180 deg / knob_flutes)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d110",
+      "expr": "(knob_d/2 - 1.2 mm)*cos(180 deg / knob_flutes)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d111",
+      "expr": "knob_d + 10 mm + (knob_d/2 + 0.3 mm)*sin(180 deg / knob_flutes)",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d112",
+      "expr": "(knob_d/2 + 0.3 mm)*cos(180 deg / knob_flutes)",
+      "unit": "mm",
+      "model": true
+    }
+  ],
+  "features": [
+    {
+      "id": 1,
+      "name": "Shell body",
+      "suppressed": false,
+      "body_names": [
+        "Shell"
+      ],
+      "requested_body_names": [
+        "Shell"
+      ],
+      "param_names": [
+        "d1",
+        "d2",
+        "d3"
+      ],
+      "type": "box",
+      "corner": [
+        "in_w/2 + wall",
+        "in_h/2 + wall",
+        "(in_d + floor_t)/2"
+      ],
+      "length": "in_w + 2*wall",
+      "width": "in_h + 2*wall",
+      "height": "in_d + floor_t",
+      "operation": "new_body",
+      "centred": true
+    },
+    {
+      "id": 2,
+      "name": "Shell corners",
+      "suppressed": false,
+      "param_names": [
+        "d4"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [53.9, 80.8, 112.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [53.9, 80.8, 112.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [53.9, 80.8, 112.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [53.9, 80.8, 112.4]
+        }
+      ],
+      "edge_names": [
+        "F1:-x|F1:-y",
+        "F1:+y|F1:-x",
+        "F1:+x|F1:-y",
+        "F1:+x|F1:+y"
+      ],
+      "type": "fillet",
+      "edges": [
+        [0.0, 0.0, 56.0],
+        [0.0, 80.8, 56.0],
+        [53.9, 0.0, 56.0],
+        [53.9, 80.8, 56.0]
+      ],
+      "radius": "corner_r",
+      "body": "Shell",
+      "turn": "auto"
+    },
+    {
+      "id": 3,
+      "name": "Shell lip",
+      "suppressed": false,
+      "param_names": [
+        "d5",
+        "d6",
+        "d7"
+      ],
+      "participants": [
+        "Shell"
+      ],
+      "type": "box",
+      "corner": [
+        "in_w/2 + wall",
+        "in_h/2 + wall",
+        "in_d + floor_t + lip_h/2"
+      ],
+      "length": "in_w + wall",
+      "width": "in_h + wall",
+      "height": "lip_h",
+      "operation": "join",
+      "centred": true
+    },
+    {
+      "id": 4,
+      "name": "Lip corners",
+      "suppressed": false,
+      "param_names": [
+        "d8"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [53.9, 80.8, 115.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [53.9, 80.8, 115.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [53.9, 80.8, 115.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [53.9, 80.8, 115.4]
+        }
+      ],
+      "edge_names": [
+        "F3:-x|F3:-y",
+        "F3:+y|F3:-x",
+        "F3:+x|F3:-y",
+        "F3:+x|F3:+y"
+      ],
+      "type": "fillet",
+      "edges": [
+        [1.2, 1.2, 113.9],
+        [1.2, 79.6, 113.9],
+        [52.699999999999996, 1.2, 113.9],
+        [52.699999999999996, 79.6, 113.9]
+      ],
+      "radius": "corner_r",
+      "body": "Shell",
+      "turn": "auto"
+    },
+    {
+      "id": 5,
+      "name": "Shell cavity",
+      "suppressed": false,
+      "param_names": [
+        "d9",
+        "d10",
+        "d11"
+      ],
+      "participants": [
+        "Shell"
+      ],
+      "type": "box",
+      "corner": [
+        "in_w/2 + wall",
+        "in_h/2 + wall",
+        "floor_t + (in_d + lip_h + 1 mm)/2"
+      ],
+      "length": "in_w",
+      "width": "in_h",
+      "height": "in_d + lip_h + 1 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 6,
+      "name": "Cavity corners",
+      "suppressed": false,
+      "param_names": [
+        "d12"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [53.9, 80.8, 115.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [53.9, 80.8, 115.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [53.9, 80.8, 115.4]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [53.9, 80.8, 115.4]
+        }
+      ],
+      "edge_names": [
+        "F5:-x|F5:-y",
+        "F5:+y|F5:-x",
+        "F5:+x|F5:-y",
+        "F5:+x|F5:+y"
+      ],
+      "type": "fillet",
+      "edges": [
+        [2.4, 2.4, 60.0],
+        [2.4, 78.39999999999999, 60.0],
+        [51.5, 2.4, 60.0],
+        [51.5, 78.39999999999999, 60.0]
+      ],
+      "radius": "corner_r",
+      "body": "Shell",
+      "turn": "auto"
+    },
+    {
+      "id": 7,
+      "name": "Terminal opening COIL",
+      "suppressed": false,
+      "param_names": [
+        "d13",
+        "d14",
+        "d15"
+      ],
+      "participants": [
+        "Shell"
+      ],
+      "type": "box",
+      "corner": [
+        "wall + h_below + pcb_t + h_terminal/2 + 0.5 mm",
+        "wall + clear_y + term_y_coil",
+        "floor_t/2"
+      ],
+      "length": "h_terminal + 4 mm",
+      "width": "12 mm",
+      "height": "floor_t + 2 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 8,
+      "name": "Terminal opening SSR",
+      "suppressed": false,
+      "param_names": [
+        "d16",
+        "d17",
+        "d18"
+      ],
+      "participants": [
+        "Shell"
+      ],
+      "type": "box",
+      "corner": [
+        "wall + h_below + pcb_t + h_terminal/2 + 0.5 mm",
+        "wall + clear_y + term_y_ssr",
+        "floor_t/2"
+      ],
+      "length": "h_terminal + 4 mm",
+      "width": "12 mm",
+      "height": "floor_t + 2 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 9,
+      "name": "Terminal opening LID",
+      "suppressed": false,
+      "param_names": [
+        "d19",
+        "d20",
+        "d21"
+      ],
+      "participants": [
+        "Shell"
+      ],
+      "type": "box",
+      "corner": [
+        "wall + h_below + pcb_t + h_terminal/2 + 0.5 mm",
+        "wall + clear_y + term_y_lid",
+        "floor_t/2"
+      ],
+      "length": "h_terminal + 4 mm",
+      "width": "12 mm",
+      "height": "floor_t + 2 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 10,
+      "name": "Terminal opening CT",
+      "suppressed": false,
+      "param_names": [
+        "d22",
+        "d23",
+        "d24"
+      ],
+      "participants": [
+        "Shell"
+      ],
+      "type": "box",
+      "corner": [
+        "wall + h_below + pcb_t + h_terminal/2 + 0.5 mm",
+        "wall + clear_y + term_y_ct",
+        "floor_t/2"
+      ],
+      "length": "h_terminal + 4 mm",
+      "width": "12 mm",
+      "height": "floor_t + 2 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 11,
+      "name": "Terminal opening TC1",
+      "suppressed": false,
+      "param_names": [
+        "d25",
+        "d26",
+        "d27"
+      ],
+      "participants": [
+        "Shell"
+      ],
+      "type": "box",
+      "corner": [
+        "wall + h_below + pcb_t + h_terminal/2 + 0.5 mm",
+        "wall + clear_y + term_y_tc1",
+        "floor_t/2"
+      ],
+      "length": "h_terminal + 4 mm",
+      "width": "12 mm",
+      "height": "floor_t + 2 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 12,
+      "name": "Terminal opening TC2",
+      "suppressed": false,
+      "param_names": [
+        "d28",
+        "d29",
+        "d30"
+      ],
+      "participants": [
+        "Shell"
+      ],
+      "type": "box",
+      "corner": [
+        "wall + h_below + pcb_t + h_terminal/2 + 0.5 mm",
+        "wall + clear_y + term_y_tc2",
+        "floor_t/2"
+      ],
+      "length": "h_terminal + 4 mm",
+      "width": "12 mm",
+      "height": "floor_t + 2 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 13,
+      "name": "Vent left",
+      "suppressed": false,
+      "param_names": [
+        "d31",
+        "d32",
+        "d33"
+      ],
+      "participants": [
+        "Shell"
+      ],
+      "type": "box",
+      "corner": [
+        "wall - 1 mm",
+        "wall + clear_y + 8 mm",
+        "floor_t + 20 mm"
+      ],
+      "length": "wall + 4 mm",
+      "width": "2.5 mm",
+      "height": "30 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 14,
+      "name": "Vent right",
+      "suppressed": false,
+      "param_names": [
+        "d34",
+        "d35",
+        "d36"
+      ],
+      "participants": [
+        "Shell"
+      ],
+      "type": "box",
+      "corner": [
+        "in_w + wall + 1 mm",
+        "wall + clear_y + 8 mm",
+        "floor_t + 20 mm"
+      ],
+      "length": "wall + 4 mm",
+      "width": "2.5 mm",
+      "height": "30 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 15,
+      "name": "Vents",
+      "suppressed": false,
+      "param_names": [
+        "d37",
+        "d38"
+      ],
+      "type": "pattern",
+      "features": [13, 14],
+      "pattern": {
+        "type": "rectangular",
+        "dir1": [0.0, 0.9805806756909202, 0.19611613513818404],
+        "count1": "6",
+        "spacing1": "sqrt(104) * 1 mm"
+      }
+    },
+    {
+      "id": 16,
+      "name": "Board standoff",
+      "suppressed": false,
+      "param_names": [
+        "d39",
+        "d40"
+      ],
+      "participants": [
+        "Shell"
+      ],
+      "type": "cylinder",
+      "base": [
+        "wall + pcb_z",
+        "wall + clear_y + pcb_hole_inset",
+        "floor_t + clear_x + pcb_hole_inset"
+      ],
+      "axis": [-1.0, 0.0, 0.0],
+      "radius": "(7 mm) / 2",
+      "height": "h_below + pcb_t + 1.5 mm",
+      "operation": "join"
+    },
+    {
+      "id": 17,
+      "name": "Board standoff pilot",
+      "suppressed": false,
+      "param_names": [
+        "d41",
+        "d42"
+      ],
+      "participants": [
+        "Shell"
+      ],
+      "type": "cylinder",
+      "base": [
+        "wall + pcb_z",
+        "wall + clear_y + pcb_hole_inset",
+        "floor_t + clear_x + pcb_hole_inset"
+      ],
+      "axis": [-1.0, 0.0, 0.0],
+      "radius": "(2.6 mm) / 2",
+      "height": "pcb_z",
+      "operation": "cut"
+    },
+    {
+      "id": 18,
+      "name": "Board standoffs",
+      "suppressed": false,
+      "param_names": [
+        "d43",
+        "d44",
+        "d45",
+        "d46"
+      ],
+      "type": "pattern",
+      "features": [16, 17],
+      "pattern": {
+        "type": "rectangular",
+        "dir1": [0.0, 1.0, 0.0],
+        "count1": "2",
+        "spacing1": "pcb_h - 2*pcb_hole_inset",
+        "dir2": [0.0, 0.0, 1.0],
+        "count2": "2",
+        "spacing2": "pcb_w - 2*pcb_hole_inset"
+      }
+    },
+    {
+      "id": 19,
+      "name": "SWD opening sketch",
+      "suppressed": false,
+      "param_names": [
+        "d47"
+      ],
+      "type": "sketch",
+      "plane": {
+        "type": "offset",
+        "base": {
+          "type": "origin",
+          "name": "YZ"
+        },
+        "distance": "in_w + 1.5*wall"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "a1.center",
+            "pos": [41.51, 89.13000000000001],
+            "fixed": false
+          },
+          {
+            "id": "a1.start",
+            "pos": [37.620912703473984, 93.01908729652602],
+            "fixed": false
+          },
+          {
+            "id": "a1.end",
+            "pos": [45.39908729652601, 93.01908729652602],
+            "fixed": false
+          },
+          {
+            "id": "l1.end",
+            "pos": [42.963174593052024, 95.455],
+            "fixed": false
+          },
+          {
+            "id": "l2.end",
+            "pos": [40.05682540694797, 95.455],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "a1",
+            "type": "arc",
+            "c": 1,
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 4,
+            "b": 5,
+            "construction": false
+          },
+          {
+            "id": "l3",
+            "type": "line",
+            "a": 5,
+            "b": 2,
+            "construction": false
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "tangent",
+            "a": 1,
+            "b": 0
+          },
+          {
+            "id": "k2",
+            "type": "tangent",
+            "a": 3,
+            "b": 0
+          },
+          {
+            "id": "k3",
+            "type": "horizontal",
+            "l": 2
+          },
+          {
+            "id": "k4",
+            "type": "equal",
+            "a": 1,
+            "b": 3
+          },
+          {
+            "id": "k5",
+            "type": "diameter",
+            "c": 0,
+            "value": 11.0,
+            "param": "d48"
+          },
+          {
+            "id": "k6",
+            "type": "distance_x",
+            "p": 0,
+            "q": 1,
+            "value": 41.51,
+            "param": "d49"
+          },
+          {
+            "id": "k7",
+            "type": "distance_y",
+            "p": 0,
+            "q": 1,
+            "value": 89.13000000000001,
+            "param": "d50"
+          },
+          {
+            "id": "k8",
+            "type": "length",
+            "l": 2,
+            "value": 2.9063491861040474,
+            "param": "d51"
+          },
+          {
+            "id": "k9",
+            "type": "point_line_distance",
+            "p": 1,
+            "l": 2,
+            "value": 6.324999999999999,
+            "param": "d52"
+          }
+        ],
+        "counters": {
+          "a": 1,
+          "k": 9,
+          "l": 3
+        }
+      }
+    },
+    {
+      "id": 20,
+      "name": "SWD opening",
+      "suppressed": false,
+      "param_names": [
+        "d53"
+      ],
+      "type": "extrude",
+      "sketch": 19,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "wall + 2 mm",
+        "convention": "total_distance",
+        "direction": "symmetric"
+      },
+      "operation": "cut",
+      "targets": [
+        "Shell"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Bezel flange",
+      "suppressed": false,
+      "body_names": [
+        "Bezel"
+      ],
+      "requested_body_names": [
+        "Bezel"
+      ],
+      "param_names": [
+        "d54",
+        "d55",
+        "d56"
+      ],
+      "type": "box",
+      "corner": [
+        "in_w/2 + wall",
+        "bezel_y + in_h/2 + wall",
+        "bezel_t/2"
+      ],
+      "length": "in_w + 2*wall + 2*bezel_lip",
+      "width": "in_h + 2*wall + 2*bezel_lip",
+      "height": "bezel_t",
+      "operation": "new_body",
+      "centred": true
+    },
+    {
+      "id": 22,
+      "name": "Flange corners",
+      "suppressed": false,
+      "param_names": [
+        "d57"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-8.000000000000004, 98.80000000000001, 0.0],
+          "max": [61.900000000000006, 195.60000000000002, 3.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-8.000000000000004, 98.80000000000001, 0.0],
+          "max": [61.900000000000006, 195.60000000000002, 3.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-8.000000000000004, 98.80000000000001, 0.0],
+          "max": [61.900000000000006, 195.60000000000002, 3.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-8.000000000000004, 98.80000000000001, 0.0],
+          "max": [61.900000000000006, 195.60000000000002, 3.0]
+        }
+      ],
+      "edge_names": [
+        "F21:-x|F21:-y",
+        "F21:+y|F21:-x",
+        "F21:+x|F21:-y",
+        "F21:+x|F21:+y"
+      ],
+      "type": "fillet",
+      "edges": [
+        [-8.0, 98.8, 1.5],
+        [-8.0, 195.6, 1.5],
+        [61.9, 98.8, 1.5],
+        [61.9, 195.6, 1.5]
+      ],
+      "radius": "corner_r + 2 mm",
+      "body": "Bezel",
+      "turn": "auto"
+    },
+    {
+      "id": 23,
+      "name": "Bezel skirt",
+      "suppressed": false,
+      "param_names": [
+        "d58",
+        "d59",
+        "d60"
+      ],
+      "participants": [
+        "Bezel"
+      ],
+      "type": "box",
+      "corner": [
+        "in_w/2 + wall",
+        "bezel_y + in_h/2 + wall",
+        "bezel_t + (lip_h + 1 mm)/2"
+      ],
+      "length": "in_w + 2*wall",
+      "width": "in_h + 2*wall",
+      "height": "lip_h + 1 mm",
+      "operation": "join",
+      "centred": true
+    },
+    {
+      "id": 24,
+      "name": "Skirt corners",
+      "suppressed": false,
+      "param_names": [
+        "d61"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-8.000000000000004, 98.80000000000001, 0.0],
+          "max": [61.900000000000006, 195.60000000000002, 7.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-8.000000000000004, 98.80000000000001, 0.0],
+          "max": [61.900000000000006, 195.60000000000002, 7.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-8.000000000000004, 98.80000000000001, 0.0],
+          "max": [61.900000000000006, 195.60000000000002, 7.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-8.000000000000004, 98.80000000000001, 0.0],
+          "max": [61.900000000000006, 195.60000000000002, 7.0]
+        }
+      ],
+      "edge_names": [
+        "F23:-x|F23:-y",
+        "F23:+y|F23:-x",
+        "F23:+x|F23:-y",
+        "F23:+x|F23:+y"
+      ],
+      "type": "fillet",
+      "edges": [
+        [0.0, 106.8, 5.0],
+        [0.0, 187.6, 5.0],
+        [53.9, 106.8, 5.0],
+        [53.9, 187.6, 5.0]
+      ],
+      "radius": "corner_r",
+      "body": "Bezel",
+      "turn": "auto"
+    },
+    {
+      "id": 25,
+      "name": "Skirt recess",
+      "suppressed": false,
+      "param_names": [
+        "d62",
+        "d63",
+        "d64"
+      ],
+      "participants": [
+        "Bezel"
+      ],
+      "type": "box",
+      "corner": [
+        "in_w/2 + wall",
+        "bezel_y + in_h/2 + wall",
+        "bezel_t + (lip_h + 1 mm)/2"
+      ],
+      "length": "in_w + wall - 2*lip_t",
+      "width": "in_h + wall - 2*lip_t",
+      "height": "lip_h + 1 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 26,
+      "name": "Skirt recess corners",
+      "suppressed": false,
+      "param_names": [
+        "d65"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-8.000000000000004, 98.80000000000001, 0.0],
+          "max": [61.900000000000006, 195.60000000000002, 7.000000000000001]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-8.000000000000004, 98.80000000000001, 0.0],
+          "max": [61.900000000000006, 195.60000000000002, 7.000000000000001]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-8.000000000000004, 98.80000000000001, 0.0],
+          "max": [61.900000000000006, 195.60000000000002, 7.000000000000001]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-8.000000000000004, 98.80000000000001, 0.0],
+          "max": [61.900000000000006, 195.60000000000002, 7.000000000000001]
+        }
+      ],
+      "edge_names": [
+        "F25:-x|F25:-y",
+        "F25:+y|F25:-x",
+        "F25:+x|F25:-y",
+        "F25:+x|F25:+y"
+      ],
+      "type": "fillet",
+      "edges": [
+        [2.4, 109.2, 5.0],
+        [2.4, 185.2, 5.0],
+        [51.5, 109.2, 5.0],
+        [51.5, 185.2, 5.0]
+      ],
+      "radius": "corner_r",
+      "body": "Bezel",
+      "turn": "auto"
+    },
+    {
+      "id": 27,
+      "name": "Knob ring",
+      "suppressed": false,
+      "param_names": [
+        "d66",
+        "d67"
+      ],
+      "participants": [
+        "Bezel"
+      ],
+      "type": "cylinder",
+      "base": [
+        "wall + pcb_z",
+        "bezel_y + wall + knob_y",
+        "0 mm"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(enc_boss_d) / 2",
+      "height": "bezel_t + enc_boss_h",
+      "operation": "join"
+    },
+    {
+      "id": 28,
+      "name": "OLED boss",
+      "suppressed": false,
+      "param_names": [
+        "d68",
+        "d69"
+      ],
+      "participants": [
+        "Bezel"
+      ],
+      "type": "cylinder",
+      "base": [
+        "wall + oled_x - oled_hole_grid_x/2",
+        "bezel_y + wall + oled_y - oled_hole_grid_y/2",
+        "bezel_t"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(5 mm) / 2",
+      "height": "oled_boss_h",
+      "operation": "join"
+    },
+    {
+      "id": 29,
+      "name": "OLED boss pilot",
+      "suppressed": false,
+      "param_names": [
+        "d70",
+        "d71"
+      ],
+      "participants": [
+        "Bezel"
+      ],
+      "type": "cylinder",
+      "base": [
+        "wall + oled_x - oled_hole_grid_x/2",
+        "bezel_y + wall + oled_y - oled_hole_grid_y/2",
+        "bezel_t"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(1.7 mm) / 2",
+      "height": "oled_boss_h",
+      "operation": "cut"
+    },
+    {
+      "id": 30,
+      "name": "OLED bosses",
+      "suppressed": false,
+      "param_names": [
+        "d72",
+        "d73",
+        "d74",
+        "d75"
+      ],
+      "type": "pattern",
+      "features": [28, 29],
+      "pattern": {
+        "type": "rectangular",
+        "dir1": [1.0, 0.0, 0.0],
+        "count1": "2",
+        "spacing1": "oled_hole_grid_x",
+        "dir2": [0.0, 1.0, 0.0],
+        "count2": "2",
+        "spacing2": "oled_hole_grid_y"
+      }
+    },
+    {
+      "id": 31,
+      "name": "OLED window",
+      "suppressed": false,
+      "param_names": [
+        "d76",
+        "d77",
+        "d78"
+      ],
+      "participants": [
+        "Bezel"
+      ],
+      "type": "box",
+      "corner": [
+        "wall + oled_x",
+        "bezel_y + wall + oled_y + oled_window_off_y",
+        "(bezel_t - 0.1 mm)/2"
+      ],
+      "length": "oled_window_w",
+      "width": "oled_window_h",
+      "height": "bezel_t + 0.1 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 32,
+      "name": "OLED window chamfer",
+      "suppressed": false,
+      "param_names": [
+        "d79",
+        "d80",
+        "d81"
+      ],
+      "participants": [
+        "Bezel"
+      ],
+      "type": "box",
+      "corner": [
+        "wall + oled_x",
+        "bezel_y + wall + oled_y + oled_window_off_y",
+        "bezel_t*0.55/2"
+      ],
+      "length": "oled_window_w + 2 mm",
+      "width": "oled_window_h + 2 mm",
+      "height": "bezel_t*0.55 + 0.2 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 33,
+      "name": "Encoder shaft",
+      "suppressed": false,
+      "param_names": [
+        "d82",
+        "d83"
+      ],
+      "participants": [
+        "Bezel"
+      ],
+      "type": "cylinder",
+      "base": [
+        "wall + pcb_z",
+        "bezel_y + wall + knob_y",
+        "-1 mm"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(enc_shaft_d) / 2",
+      "height": "bezel_t + enc_boss_h + 2 mm",
+      "operation": "cut"
+    },
+    {
+      "id": 34,
+      "name": "USB-C",
+      "suppressed": false,
+      "param_names": [
+        "d84",
+        "d85",
+        "d86"
+      ],
+      "participants": [
+        "Bezel"
+      ],
+      "type": "box",
+      "corner": [
+        "wall + pcb_z",
+        "bezel_y + wall + clear_y + usb_y",
+        "bezel_t/2"
+      ],
+      "length": "usb_cut_h + pcb_t",
+      "width": "usb_cut_w",
+      "height": "bezel_t + 2 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 35,
+      "name": "DC in",
+      "suppressed": false,
+      "param_names": [
+        "d87",
+        "d88",
+        "d89"
+      ],
+      "participants": [
+        "Bezel"
+      ],
+      "type": "box",
+      "corner": [
+        "wall + pcb_z + 2 mm",
+        "bezel_y + wall + clear_y + dcin_y",
+        "bezel_t/2"
+      ],
+      "length": "dcin_cut",
+      "width": "dcin_cut",
+      "height": "bezel_t + 2 mm",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 36,
+      "name": "Buzzer hole",
+      "suppressed": false,
+      "param_names": [
+        "d90",
+        "d91"
+      ],
+      "participants": [
+        "Bezel"
+      ],
+      "type": "cylinder",
+      "base": [
+        "wall + oled_x - 4 mm",
+        "bezel_y + wall + clear_y + 6 mm - 4 mm",
+        "bezel_t/2 - 5 mm"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(2 mm) / 2",
+      "height": "10 mm",
+      "operation": "cut"
+    },
+    {
+      "id": 37,
+      "name": "Buzzer grid",
+      "suppressed": false,
+      "param_names": [
+        "d92",
+        "d93",
+        "d94",
+        "d95"
+      ],
+      "type": "pattern",
+      "features": [36],
+      "pattern": {
+        "type": "rectangular",
+        "dir1": [1.0, 0.0, 0.0],
+        "count1": "3",
+        "spacing1": "4 mm",
+        "dir2": [0.0, 1.0, 0.0],
+        "count2": "3",
+        "spacing2": "4 mm"
+      }
+    },
+    {
+      "id": 38,
+      "name": "Panel screw",
+      "suppressed": false,
+      "param_names": [
+        "d96",
+        "d97"
+      ],
+      "participants": [
+        "Bezel"
+      ],
+      "type": "cylinder",
+      "base": [
+        "-bezel_lip/2",
+        "bezel_y - bezel_lip/2",
+        "-0.1 mm"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(bezel_screw_d) / 2",
+      "height": "bezel_t + 0.2 mm",
+      "operation": "cut"
+    },
+    {
+      "id": 39,
+      "name": "Panel screws",
+      "suppressed": false,
+      "param_names": [
+        "d98",
+        "d99",
+        "d100",
+        "d101"
+      ],
+      "type": "pattern",
+      "features": [38],
+      "pattern": {
+        "type": "rectangular",
+        "dir1": [1.0, 0.0, 0.0],
+        "count1": "2",
+        "spacing1": "in_w + 2*wall + bezel_lip",
+        "dir2": [0.0, 1.0, 0.0],
+        "count2": "2",
+        "spacing2": "in_h + 2*wall + bezel_lip"
+      }
+    },
+    {
+      "id": 40,
+      "name": "Knob sketch",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "XY"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "c1.center",
+            "pos": [-36.0, 0.0],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "c1",
+            "type": "circle",
+            "c": 1,
+            "r": 13.0,
+            "construction": false
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "diameter",
+            "c": 0,
+            "value": 26.0,
+            "param": "d102"
+          },
+          {
+            "id": "k2",
+            "type": "distance_x",
+            "p": 0,
+            "q": 1,
+            "value": 36.0,
+            "param": "d103"
+          },
+          {
+            "id": "k3",
+            "type": "distance_y",
+            "p": 0,
+            "q": 1,
+            "value": 0.0,
+            "param": "d104"
+          }
+        ],
+        "counters": {
+          "c": 1,
+          "k": 3
+        }
+      }
+    },
+    {
+      "id": 41,
+      "name": "Knob body",
+      "suppressed": false,
+      "body_names": [
+        "Knob"
+      ],
+      "requested_body_names": [
+        "Knob"
+      ],
+      "param_names": [
+        "d105",
+        "d106"
+      ],
+      "type": "extrude",
+      "sketch": 40,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "knob_h",
+        "convention": "total_distance",
+        "direction": "positive",
+        "taper": "-atan(1 mm / knob_h)"
+      },
+      "operation": "new_body"
+    },
+    {
+      "id": 42,
+      "name": "Pointer sketch",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "XY"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "a1.center",
+            "pos": [-40.51566450190806, 10.901778483633183],
+            "fixed": false
+          },
+          {
+            "id": "a1.start",
+            "pos": [-42.0028317939086, 11.097567771666556],
+            "fixed": false
+          },
+          {
+            "id": "a1.end",
+            "pos": [-39.60252235823634, 12.091808493748072],
+            "fixed": false
+          },
+          {
+            "id": "l1.end",
+            "pos": [-40.633118578515116, 12.882612787594036],
+            "fixed": false
+          },
+          {
+            "id": "a2.center",
+            "pos": [-41.089689650455696, 12.287597782400114],
+            "fixed": false
+          },
+          {
+            "id": "a2.end",
+            "pos": [-41.833273296635255, 12.385492426440406],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "a1",
+            "type": "arc",
+            "c": 1,
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "a2",
+            "type": "arc",
+            "c": 5,
+            "a": 4,
+            "b": 6,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 6,
+            "b": 2,
+            "construction": false
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "tangent",
+            "a": 1,
+            "b": 0
+          },
+          {
+            "id": "k2",
+            "type": "tangent",
+            "a": 1,
+            "b": 2
+          },
+          {
+            "id": "k3",
+            "type": "tangent",
+            "a": 3,
+            "b": 0
+          },
+          {
+            "id": "k4",
+            "type": "tangent",
+            "a": 3,
+            "b": 2
+          },
+          {
+            "id": "k5",
+            "type": "radius",
+            "c": 0,
+            "value": 1.5,
+            "param": "d107"
+          },
+          {
+            "id": "k6",
+            "type": "radius",
+            "c": 2,
+            "value": 0.75,
+            "param": "d108"
+          },
+          {
+            "id": "k7",
+            "type": "distance_x",
+            "p": 0,
+            "q": 1,
+            "value": 40.51566450190806,
+            "param": "d109"
+          },
+          {
+            "id": "k8",
+            "type": "distance_y",
+            "p": 0,
+            "q": 1,
+            "value": 10.901778483633183,
+            "param": "d110"
+          },
+          {
+            "id": "k9",
+            "type": "distance_x",
+            "p": 0,
+            "q": 5,
+            "value": 41.089689650455696,
+            "param": "d111"
+          },
+          {
+            "id": "k10",
+            "type": "distance_y",
+            "p": 0,
+            "q": 5,
+            "value": 12.287597782400114,
+            "param": "d112"
+          }
+        ],
+        "counters": {
+          "a": 2,
+          "k": 10,
+          "l": 2
+        }
+      }
+    },
+    {
+      "id": 43,
+      "name": "Pointer",
+      "suppressed": false,
+      "param_names": [
+        "d113"
+      ],
+      "type": "extrude",
+      "sketch": 42,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "knob_h",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "join",
+      "targets": [
+        "Knob"
+      ]
+    },
+    {
+      "id": 44,
+      "name": "Knob bore",
+      "suppressed": false,
+      "param_names": [
+        "d114",
+        "d115",
+        "d116",
+        "d117"
+      ],
+      "face_names": [
+        "F41:start"
+      ],
+      "type": "hole",
+      "position": [-36.0, 0.0, 0.0],
+      "at": [
+        "knob_x",
+        "0 mm",
+        "0 mm"
+      ],
+      "direction": [-0.0, -0.0, 1.0],
+      "diameter": "knob_bore",
+      "depth": "knob_bore_h",
+      "hole": {
+        "type": "countersink",
+        "cs_diameter": "knob_bore + 1.2 mm",
+        "cs_angle": "2*atan(0.6 mm / 1.5 mm)"
+      }
+    },
+    {
+      "id": 45,
+      "name": "Knob skirt relief",
+      "suppressed": false,
+      "param_names": [
+        "d118",
+        "d119"
+      ],
+      "participants": [
+        "Knob"
+      ],
+      "type": "cylinder",
+      "base": [
+        "knob_x",
+        "0 mm",
+        "0 mm"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(knob_bore + 2*knob_skirt + 0.4 mm) / 2",
+      "height": "0.5 mm",
+      "operation": "cut"
+    },
+    {
+      "id": 46,
+      "name": "Flute",
+      "suppressed": false,
+      "param_names": [
+        "d120",
+        "d121"
+      ],
+      "participants": [
+        "Knob"
+      ],
+      "type": "cylinder",
+      "base": [
+        "knob_x",
+        "knob_d/2",
+        "0 mm"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(knob_flute_d) / 2",
+      "height": "knob_h",
+      "operation": "cut"
+    },
+    {
+      "id": 47,
+      "name": "Flutes",
+      "suppressed": false,
+      "param_names": [
+        "d122",
+        "d123"
+      ],
+      "type": "pattern",
+      "features": [46],
+      "pattern": {
+        "type": "circular",
+        "origin": [
+          "knob_x",
+          "0 mm",
+          "0 mm"
+        ],
+        "axis": [0.0, 0.0, 1.0],
+        "count": "knob_flutes",
+        "angle": "360 deg"
+      }
+    }
+  ],
+  "next_id": 48,
+  "next_component_color_index": 0,
+  "print_faces": {
+    "Bezel": {
+      "body": "Bezel",
+      "origin_feature": 21,
+      "name": "F21:-z",
+      "point": [92.61974664942755, 81.53025335057247, 0.0],
+      "certificate": {
+        "kind": "lineage"
+      }
+    },
+    "Knob": {
+      "body": "Knob",
+      "origin_feature": 41,
+      "name": "F41:top",
+      "point": [-17.332380976683858, -18.667619023300468, 16.0],
+      "certificate": {
+        "kind": "lineage"
+      }
+    },
+    "Shell": {
+      "body": "Shell",
+      "origin_feature": 1,
+      "name": "F1:-z",
+      "point": [0.0, 0.0, 0.0],
+      "certificate": {
+        "kind": "box",
+        "axis": 2,
+        "high": false
+      }
+    }
+  }
+}
