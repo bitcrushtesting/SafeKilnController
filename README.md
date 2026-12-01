@@ -201,7 +201,7 @@ web/                   the browser interface, served by the device
 tools/                 release, provisioning, analysis and document generation
 fixture/               the bed-of-nails test fixture
 hardware/              schematic, PCB, pin map
-housing/               enclosure
+housing/               enclosure (SolidCraft)
 ```
 
 ## Scope

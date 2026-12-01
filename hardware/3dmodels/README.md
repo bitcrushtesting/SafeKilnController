@@ -60,4 +60,4 @@ X3D, and LCSC serves Wavefront OBJ, so these are converted to VRML. The
 3D viewer shows them; `kicad-cli pcb export step` does not. A board STEP
 export will be missing these nine footprints, which matters only if the
 enclosure is ever fitted against an imported board model rather than against
-the numbers in `hardware/enclosure/safekiln-enclosure.scad`.
+the numbers in `hardware/enclosure/safekiln-enclosure.solidcraft.json`.

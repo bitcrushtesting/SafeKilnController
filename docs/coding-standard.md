@@ -51,9 +51,9 @@ written against; the citations will need fixing when `OQ-R3` closes.
 ## 2. Scope
 
 This governs every line of C++ in `firmware/`. It does **not** govern the web
-assets in `web/`, the Python in `tools/`, the OpenSCAD in `housing/` or the
-fixture firmware in `fixture/`, none of which is in the safety function or in
-the shipped image.
+assets in `web/`, the Python in `tools/`, the SolidCraft designs in `housing/`
+and `hardware/enclosure/` or the fixture firmware in `fixture/`, none of which
+is in the safety function or in the shipped image.
 
 Within `firmware/` there are two components and they are not held to the same
 standard, deliberately:

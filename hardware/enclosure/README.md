@@ -7,6 +7,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 Panel-mount housing for the Safe Kiln Controller, in three printed parts.
 
+![The panel enclosure: shell, bezel and knob](images/enclosure.png)
+
+Ready-to-print files are in [`print/`](print/), one 3MF per part, each lying
+on the face it prints on. They are exported from the SolidCraft designs, so
+export them again after a change (see [Files](#files)). To slice with the
+checks below, use `slice.sh`.
+
 ```sh
 ./slice.sh              # render and slice all three for PLA
 ./slice.sh knob         # just one
@@ -15,9 +22,9 @@ Panel-mount housing for the Safe Kiln Controller, in three printed parts.
 
 | Part | Size | 0.2 mm PLA | Prints |
 |---|---|---|---|
-| `shell` | 54 × 81 × 115 mm | 8 h 49 m | open face up, no support |
-| `bezel` | 70 × 97 × 7 mm | 1 h 40 m | face down, no support |
-| `knob` | 25 × 25 × 16 mm | 27 m | bore up, no support |
+| `shell` | 54 × 81 × 115 mm | 8 h 38 m | open face up, no support |
+| `bezel` | 70 × 97 × 7 mm | 1 h 39 m | face down, no support |
+| `knob` | 25 × 25 × 16 mm | 28 m | bore up, no support |
 
 Panel cut-out **54.4 × 81.3 mm**; outside size 70 × 97 × 115 mm.
 
@@ -46,7 +53,8 @@ a board hanging off a hot panel by its wiring.
    discovering the same error at the end of an 8 hour print.
 2. **The bezel**, which is the part you look at. Check the display window
    against the module you actually bought before printing the shell: the three
-   `CHECK` parameters in the `.scad` are the common 0.96″ variant and modules
+   `CHECK` parameters in `safekiln-enclosure.solidcraft.json` are the common
+   0.96″ variant and modules
    differ.
 3. **The shell**, last, because it is the long one.
 
@@ -68,7 +76,7 @@ and the board's own placement decides the shape:
 The display sits in its own lane beside the board's column rather than above
 the knob, because the front face is only as wide as the board's thickness plus
 that lane, and the first version of this model put a 27 mm module on a 23 mm
-face. The render caught it; see the note at `in_w` in the `.scad`.
+face. The render caught it; that is why `oled_lane` is part of `in_w`.
 
 ## Before this can be screwed together
 
@@ -77,16 +85,25 @@ four M3 standoffs in the shell are a *proposal* the board has to adopt: holes
 4 mm in from each corner of the 100 × 70 outline. Tracked as `HWR-24`.
 
 The supervisor's SWD tag-connect (`J4`) needs a probe to reach it through the
-shell's side opening. That opening is positioned from `J4`'s coordinates, but
+opening in the shell's right-hand wall, which the board's component side
+faces. That opening is positioned from `J4`'s coordinates, but
 a TC2030 needs the probe held square to the pads, so check the clearance with
 the probe in hand before trusting it (`HWR-19`).
 
 ## The wall-mount housing
 
-`safekiln-mainsbox.scad` is a wall-mount housing in two parts, stacked front
+`safekiln-mainsbox.solidcraft.json` is a wall-mount housing in two parts, stacked front
 to back: a **base** on the wall that carries everything at 230 V, and a
 **top** in front of it that carries the controller board flat behind its
 face. It is for a **single-phase kiln of up to 16 A at 230 V (3.6 kW)**.
+
+![The wall-mount housing, assembled](images/mainsbox.png)
+
+![The base, with the top shown transparent](images/mainsbox-base.png)
+
+Both parts are 218 mm long, more than a 210 mm deep bed, so turn them 90° on
+the plate if you slice `print/mainsbase.3mf` and `print/mainstop.3mf` by hand;
+`slice.sh` does it for you.
 
 ```sh
 ./slice.sh mainsbase mainstop knob
@@ -95,7 +112,7 @@ face. It is for a **single-phase kiln of up to 16 A at 230 V (3.6 kW)**.
 | Part | Size | Prints |
 |---|---|---|
 | `mainsbase` | 153 x 218 x 77 mm, 185 mm across the ears | back down, brim, no support |
-| `mainstop` | 153 x 218 x 30 mm, plus a 4 mm skirt | face down, no support |
+| `mainstop` | 153 x 218 x 30 mm, plus a 4 mm skirt on a ledge inside the walls | face down, no support |
 | `knob` | 26 x 26 x 16 mm, the panel enclosure's | bore up, no support |
 
 Assembled it is 153 x 218 x 106 mm. Print both parts in ASA (or a
@@ -114,7 +131,7 @@ commercial box. Installing it is work for a competent person (`UR-007`).
 The top is open at the back, so the board's back faces the mains devices
 across open air. The separation between SELV and 230 V rests on clearance
 (the board and its leads stay in the top, at least 2 mm in front of the
-base's rim, and the model asserts it) and on wiring discipline: every mains
+base's rim, held as the margin `chk_leads_clear`) and on wiring discipline: every mains
 conductor ferruled, every mains wire tied so that one which comes loose
 cannot swing into the top. That is a weaker argument than a wall. If the
 housing is to be more than a prototype, add a printed barrier plate over the
@@ -220,7 +237,8 @@ wires run past the mains devices. Tie them away from the mains terminals.
    bosses, four in -G1's bosses, two M4 in -K1's. Screw the rail, -G1 and
    -K1 down.
 2. Drill -E1 for -V1, and drill and tap it M4 at the four screw positions
-   the render prints (`HEATSINK SCREWS`, from the SSR's centre). Mount -V1 on
+   the model's `Heatsink screws` feature: ±29.25 mm along the wall and ±15 mm
+   across it from the SSR's centre. Mount -V1 on
    -E1 with the thermal pad.
 3. **Wire -V1 before it goes in.** Its terminals face into the base, so
    connect -V1 1, 2, 3 and 4 with leads long enough to reach -K1, the CT and
@@ -236,7 +254,8 @@ wires run past the mains devices. Tie them away from the mains terminals.
 
 - `hs`: the heatsink's real outline.
 - `enc_shaft_h`, `enc_bush_h`: the encoder's shaft and bushing heights. They
-  set how much shaft the knob takes; the model asserts at least 6 mm.
+  set how much shaft the knob takes, which `chk_knob_engage` holds at no
+  less than 6 mm.
 - `oled_*`: the module's outline, holes, window and the height of the
   header stack, which sets how far the board sits behind the face.
 - `relay_recept`: the depth of a 6.3 mm receptacle on -K1's tabs.
@@ -245,10 +264,22 @@ wires run past the mains devices. Tie them away from the mains terminals.
 
 | | |
 |---|---|
-| `safekiln-enclosure.scad` | all three parts, parameterised, `-D part="…"` |
-| `safekiln-mainsbox.scad` | the wall-mount housing, base and top, `-D part="base\|top\|knob\|open\|all"` |
+| `safekiln-enclosure.solidcraft.json` | SolidCraft design: the `Shell`, `Bezel` and `Knob` bodies, parameterised |
+| `safekiln-mainsbox.solidcraft.json` | SolidCraft design: the wall-mount housing, the `MainsBase` and `MainsTop` bodies |
 | `pla-0.2mm.ini` | PrusaSlicer configuration, flat so `--load` applies it |
 | `slice.sh` | render, slice, and verify the profile was actually used |
+| `print/` | the 3MF print files, one per part, laid on their print faces |
+| `images/` | the pictures in this README, rendered from the designs |
+
+The print files and pictures are generated. After changing a design,
+regenerate them with `solidcraft-cli`, for example:
+
+```sh
+echo '{"commands":[{"command":"file.export_3mf","params":{"path":"print/knob.3mf","bodies":["Knob"],"lay_on_print_faces":true}}]}' \
+  | solidcraft-cli run - --in safekiln-enclosure.solidcraft.json
+solidcraft-cli snapshot safekiln-mainsbox.solidcraft.json --out images/mainsbox.png \
+  --view iso --width 1200 --height 800 --no-grid --no-axes --quality fine
+```
 
 `slice.sh` checks more than it looks like it should, and each check is there
 because the failure it catches is silent: a render that is not a closed solid,
@@ -258,3 +289,19 @@ The last one happened: the first `pla-0.2mm.ini` used `[print:]`-style
 sections, which makes it a config *bundle*, and `--load` ignored it without a
 word and sliced at 0.3 mm with a cold bed. The script now reads the settings
 back out of the finished G-code.
+
+### The SolidCraft designs
+
+Both designs are SolidCraft documents saved as JSON, so a change shows up in
+`git diff` as the parameters and features that moved. Open one in SolidCraft
+to edit it; every size and position is an expression over the parameters
+listed at the top, and the parameter comments carry the notes that used to
+sit beside them in the OpenSCAD source. Each printed part is one body, and
+each body has its print face set, so `slice.sh` exports it lying the way it
+prints (`solidcraft-cli`, which comes with SolidCraft, has to be on `PATH`).
+
+The OpenSCAD models asserted their clearances and refused to render when one
+failed. SolidCraft has no assert, so in `safekiln-mainsbox` each of those
+checks is a derived parameter named `chk_*` whose comment says what it guards:
+**every `chk_*` has to stay at zero or above** after a change. Look at them in
+the parameter list before you print.

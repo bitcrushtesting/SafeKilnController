@@ -99,7 +99,7 @@ and all 19 model references resolve.
   13.99 mm apart against the footprint's 11.20 mm `MP` holes, so it will not
   go in. Either move to an EC11E that JLCPCB stocks or change the footprint
   to the PEC11R. It reaches the enclosure too: the knob's 6.15 mm splined
-  bore in `safekiln-enclosure.scad` was cut for an EC11E shaft, so `B`'s
+  bore in `safekiln-enclosure.solidcraft.json` was cut for an EC11E shaft, so `B`'s
   knob needs re-checking against whichever part wins.
 - [ ] **A33. No hardware gate in CI.** There is no ERC, no DRC and no BOM
   check, which is why `R6` and `R7` could carry a 100R part number

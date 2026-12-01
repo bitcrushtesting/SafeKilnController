@@ -1137,7 +1137,7 @@ safekiln/
 │       └── target/              Unity + pytest-embedded
 ├── web/                         UI sources; build output vendored into kiln_web
 ├── hardware/                    schematic, PCB, pin map
-├── housing/                     enclosure
+├── housing/                     enclosure (SolidCraft)
 └── tools/
     ├── logdump                  decode a log partition dump to CSV
     ├── trace                    requirement traceability checker (SWR-TST-22)
