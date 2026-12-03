@@ -1,0 +1,3 @@
+[submodule "system-tests/fixtureaction"]
+	path = system-tests/fixtureaction
+	url = https://github.com/bitcrushtesting/fixtureaction.git
