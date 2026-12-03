@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "SPDX-FileCopyrightText": "2026 Bitcrush Testing",
+    "SPDX-License-Identifier": "GPL-3.0-or-later",
+    "description": "Saleae Logic 2 configuration for the safekiln system-test bench. Channel index is the Saleae input; j1 is the pin on the fixture's 78-way header J1; dut_tp is the DUT's own test point. See saleae/README.md.",
+    "ground": [71, 72, 73, 74, 75, 76, 77, 78]
+  },
+  "device": {
+    "device_id": null,
+    "digital_sample_rate": 10000000,
+    "analog_sample_rate": 1562500,
+    "digital_threshold_volts": 3.3,
+    "buffer_size_megabytes": 4096
+  },
+  "channels": [
+    {"index": 0, "name": "HEAT_EN", "j1": 15, "dut_tp": "TP19", "analog": false,
+     "why": "The charge pump's square wave: alive only while it toggles, one edge per safety cycle"},
+    {"index": 1, "name": "SSR", "j1": 13, "dut_tp": "TP17", "analog": false,
+     "why": "SSR drive: window period, minimum on and off times"},
+    {"index": 2, "name": "COIL_PERMIT", "j1": 29, "dut_tp": "TP34", "analog": false,
+     "why": "The supervisor's permit, measured rather than believed from its reports"},
+    {"index": 3, "name": "SUPERVISOR_TX", "j1": 30, "dut_tp": "TP35", "analog": false,
+     "uart_baud": 115200,
+     "why": "The supervisor's frames, 13 bytes at 10 Hz, 115200 8N1; decoded and CRC-checked"},
+    {"index": 4, "name": "ALARM", "j1": 18, "dut_tp": "TP23", "analog": false,
+     "why": "Buzzer drive: the fault and completion rhythms"},
+    {"index": 5, "name": "ENC_A", "j1": 19, "dut_tp": "TP24", "analog": false,
+     "why": "The knob as the DUT sees it: four edges per detent on A and B together"},
+    {"index": 6, "name": "ENC_B", "j1": 20, "dut_tp": "TP25", "analog": false,
+     "why": "The knob's second phase"},
+    {"index": 7, "name": "ENC_BTN", "j1": 21, "dut_tp": "TP26", "analog": false,
+     "why": "The knob's button, low is pressed: the time the operator acted"},
+    {"index": 8, "name": "COIL_FEEDBACK", "j1": 32, "dut_tp": "TP37", "analog": false,
+     "why": "The supervisor's readback of the coil drive (16-channel devices only)"},
+    {"index": 9, "name": "HEAT_EN_DC", "j1": 17, "dut_tp": "TP21", "analog": true,
+     "why": "The charge pump's output, a decay rather than an edge (16-channel devices only)"},
+    {"index": 10, "name": "TC1_FAULT", "j1": 9, "dut_tp": "TP13", "analog": false,
+     "why": "MAX31856 ~FAULT, couple 1 (16-channel devices only)"},
+    {"index": 11, "name": "TC2_FAULT", "j1": 25, "dut_tp": "TP30", "analog": false,
+     "why": "MAX31856 ~FAULT, couple 2 (16-channel devices only)"},
+    {"index": 12, "name": "ESP32_EN", "j1": 27, "dut_tp": "TP32", "analog": false,
+     "why": "The ESP32's reset, to time the independence tests from (16-channel devices only)"},
+    {"index": 13, "name": "SUPERVISOR_RESET", "j1": 31, "dut_tp": "TP36", "analog": false,
+     "why": "The supervisor's reset (16-channel devices only)"},
+    {"index": 14, "name": "SUP_CLEAR", "j1": 34, "dut_tp": "TP39", "analog": false,
+     "why": "The supervisor's CLEAR button, low is pressed (16-channel devices only)"},
+    {"index": 15, "name": "CURR_SENSE", "j1": 26, "dut_tp": "TP31", "analog": true,
+     "why": "The current signal the DUT samples (16-channel devices only)"}
+  ]
+}

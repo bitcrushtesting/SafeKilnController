@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 Bitcrush Testing
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The system tests. `uv run pytest` runs the offline tests of the analysis
+# code; the bench tests need fixtureaction and a Saleae, see README.md.
+
+[project]
+name = "safekiln-system-tests"
+version = "0.1.0"
+description = "System tests of the Safe Kiln Controller on its bench"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8"]
+# fixtureaction is the submodule at ./fixtureaction, added at run time with
+# `uv run --with-editable ./fixtureaction` rather than locked here, so the
+# offline tests run in a clone whose submodule has not been initialised.
+bench = ["logic2-automation>=1.0.11"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "bench: needs the bench: fixtureaction, the DUT on its fixture, and a Saleae",
+]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["fixtureaction"]

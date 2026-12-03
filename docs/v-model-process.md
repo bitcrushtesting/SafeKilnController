@@ -392,7 +392,7 @@ and its realisation is visible rather than assumed away.
 | 7 Unit tests | `07_unit_tests.sdoc` | `UT-` | **not written** |
 | 8 Software tests | `08_software_tests.sdoc` | `SWT-` | **not written** |
 | 9 Integration tests | `09_integration_tests.sdoc` | `IT-` | **not written** |
-| 10 System tests | `10_system_tests.sdoc` | `ST-` | **not written** |
+| 10 System tests | [`system-tests/10_system_tests.sdoc`](../system-tests/10_system_tests.sdoc) | `ST-` | **Specified, not run.** 19 tests on the fixtureaction bench of [`system-tests/bench.md`](../system-tests/bench.md); 7 can run on the bench as it stands, the rest wait for the bench changes listed there |
 | 11 Acceptance tests | `11_acceptance_tests.sdoc` | `AT-` | **not written** |
 
 Two concept documents sit alongside rather than inside the levels:

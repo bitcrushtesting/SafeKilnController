@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Bitcrush Testing
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Captures are hundreds of megabytes; summary.json is the record and is kept.
+results/**/*.sal
+results/**/*-raw/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

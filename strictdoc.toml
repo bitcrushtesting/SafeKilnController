@@ -51,4 +51,5 @@ include_doc_paths = [
   "docs/04_software_arch.sdoc",
   "docs/safety.sdoc",
   "docs/security.sdoc",
+  "system-tests/10_system_tests.sdoc",
 ]

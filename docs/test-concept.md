@@ -137,6 +137,12 @@ operator or a client can observe, which is most of `FR-WEB`, `FR-RUN`,
 
 ## 5. L4, hardware in the loop
 
+The bench that realises this section, and the `ST-` specification that runs on
+it, are in [`system-tests/`](../system-tests/README.md). It is smaller than the
+design below: it drives `CURR_SENSE` as a voltage rather than passing real
+current through the CT, and opens a couple but does not short or reverse one.
+[`system-tests/bench.md`](../system-tests/bench.md) lists each difference.
+
 ### 5.1 Why this level is not optional
 
 Everything above it shares one blind spot: it proves things about *software*.

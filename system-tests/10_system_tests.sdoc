@@ -1,0 +1,935 @@
+[DOCUMENT]
+TITLE: Safe Kiln Controller, System Tests
+UID: SAFEKILN-ST
+VERSION: 0.1 (draft)
+DATE: 2026-12-03
+OPTIONS:
+  MARKUP: Markdown
+  VIEW_STYLE: Table
+  NODE_IN_TOC: True
+METADATA:
+  SPDX-FileCopyrightText: 2026 Bitcrush Testing
+  SPDX-License-Identifier: GPL-3.0-or-later
+  Status: For review
+  Project: Safe Kiln Controller, PID kiln controller
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: TEXT
+  FIELDS:
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+- TAG: TEST_CASE
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: SETUP
+    TYPE: String
+    REQUIRED: True
+  - TITLE: PROCEDURE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: PASS
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Ready, Blocked)
+    REQUIRED: True
+  - TITLE: NOTES
+    TYPE: String
+    REQUIRED: False
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+
+[TEXT]
+STATEMENT: >>>
+Level 10 of the V-model: the system tests, which verify the system requirements of
+[`02_system_req.sdoc`](../docs/02_system_req.sdoc) on the assembled board. Each
+`ST-` item names the `SYS-` requirement it verifies and, where the number being
+tested is held lower down, the `HWR-` or `SWR-` item that holds it.
+
+The bench is described in [`bench.md`](bench.md) and driven by fixtureaction;
+[`README.md`](README.md) says how to run a test and how to record one. Channel
+names in `code` (`heat_en`, `tc1_wire`, `enc_btn`) are fixtureaction channels,
+and method names (`relay.set`, `measure.latency`) are its JSON-RPC methods.
+
+**Status.** `Ready` means the bench as it stands can run the test. `Blocked`
+names the bench change of [`bench.md`](bench.md) it waits for (B1 to B4).
+Nothing has been run yet: a result belongs in a results record, not here.
+
+**Pass criteria are numbers.** Where a requirement gives a limit, the test
+records the measured value against it, as `SWR-TST-18` requires; a verdict
+without its number is not a result.
+<<<
+
+[[SECTION]]
+UID: SECT-ST-0
+TITLE: 0. Common states
+
+[TEXT]
+STATEMENT: >>>
+The procedures start from one of these states, so that each one does not repeat
+them.
+
+**SAFE.** fixtureaction's safe state: `supply`, `lid`, `tc1_wire`, `tc2_wire`
+open, every output at its safe level, `ct` at 0 V. The DUT is unpowered.
+
+**IDLE.** From SAFE: `tc1` and `tc2` written to 25 °C, then `tc1_wire` and
+`tc2_wire` closed (never before the modules are written: a fresh MCP4725 starts
+at about 680 °C), then `lid` and `supply` closed. The modules are powered from
+the fixture, so the supervisor finds valid couples from its first conversion.
+Wait until `GET /api/status` answers with state `idle` and no fault, then set
+`cold_junction_c` on both couples to the cold junction the supervisor reports
+in its frames, decoded by the logic analyser. With bench change B2, the current
+gate is set up before the supply, so the DUT boots with a present CT.
+
+**FIRING.** From IDLE, with bench changes B2 to B4: the plant loop running, and
+the first stored program started at the knob. The sequence is one press of
+`enc_btn` (main screen to menu), one press (menu to the program list), one press
+(the first program, to the confirmation screen, which shows NO), one detent of
+`enc` (to YES), one press. A press is `digital.pulse` low for 100 ms; a long
+press is 600 ms. The state is reached when `GET /api/status` reports `running`
+and `edge.read` on `heat_en` shows it toggling. A wrong detent count lands on
+NO, which starts nothing, so the sequence may be retried.
+
+**Latched.** A fault is latched when `GET /api/status` reports it and the state
+`fault`. "Heat off" means `heat_en` has stopped toggling (`quiet_ms` 350, since
+it toggles about every 100 ms) and `ssr` is low; "contactor open" means the
+coil current has stopped, read from `heat_en_dc` below 0.8 V and `coil_permit`
+or the coil's own sense.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SECT-ST-1
+TITLE: 1. Power, boot and reset
+
+[TEST_CASE]
+UID: ST-01
+TITLE: The board powers up de-energised, with its rails in range
+STATEMENT: >>>
+From a cold start the board shall reach IDLE on its 12 V supply alone, with both
+rails in range and every heating output de-energised throughout.
+<<<
+SETUP: >>>
+SAFE. `edge.start` on `heat_en`, `ssr` and `coil_permit` for 10 s.
+<<<
+PROCEDURE: >>>
+1. `adc.capture` on `rail_12v` and `rail_3v3`, 1000 samples at 1 ms.
+2. Close `supply` and bring the board to IDLE.
+3. After 10 s, `edge.read` all three inputs; `adc.read` both rails.
+4. `GET /api/status`, `GET /api/info`.
+<<<
+PASS: >>>
+- `rail_12v` within 11.4 to 12.6 V and `rail_3v3` within 3.2 to 3.4 V once settled; the minimum of the capture recorded.
+- No edge on `heat_en` or `ssr` at any time.
+- State `idle`, no fault; both firmware versions recorded.
+<<<
+STATUS: Ready
+NOTES: >>>
+Also the record's header: every later test cites the versions read here.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HW-14
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-21
+  ROLE: Verifies
+
+[TEST_CASE]
+UID: ST-02
+TITLE: Reset, boot and the bootloader never heat
+STATEMENT: >>>
+Holding the ESP32 in reset, releasing it, and entering its bootloader shall not
+produce a single edge on the heating outputs. A static level on any pin shall
+not be able to hold heat on.
+<<<
+SETUP: >>>
+IDLE. `edge.start` on `heat_en` and `ssr`, long enough for the whole procedure.
+<<<
+PROCEDURE: >>>
+1. `digital.set` `esp_en` low for 2 s, then `z`. Repeat 20 times at random intervals between 50 ms and 2 s.
+2. `digital.set` `esp_io0` low, pulse `esp_en` low for 100 ms, release `esp_en`, hold `esp_io0` low for 5 s, release both and pulse `esp_en` again.
+3. Repeat step 1 with `sup_reset` instead of `esp_en`, with `edge.start` on `coil_permit` as well.
+4. `edge.read` all inputs.
+<<<
+PASS: >>>
+- No edge on `heat_en` or `ssr` in any step.
+- `coil_permit` low throughout every supervisor reset, and for its start-up self-test after each.
+- After the last step, IDLE is reached again with no fault.
+<<<
+STATUS: Ready
+NOTES: >>>
+`SYS-HW-08` and `HWR-02` are mostly inspection; this is the part of them that
+can be watched happening. The window between reset and the GPIO being configured
+is the one a missing pull-down would show in.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HW-08
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SYS-SAF-02
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: HWR-02
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: HWR-03
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-21
+  ROLE: Verifies
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SECT-ST-2
+TITLE: 2. Heat authority
+
+[TEST_CASE]
+UID: ST-03
+TITLE: A firing started at the knob drives the heat chain
+STATEMENT: >>>
+A program started from the local input alone, with its confirmation, shall start
+`HEAT_EN` toggling, energise the coil and switch the SSR in windows of the
+configured period.
+<<<
+SETUP: >>>
+IDLE, with B2 to B4.
+<<<
+PROCEDURE: >>>
+1. Run the FIRING sequence.
+2. `edge.start` on `heat_en` and `ssr` for 30 s; `adc.capture` on `heat_en_dc`, 2000 samples at 1 ms.
+3. `edge.read` both; `GET /api/status`.
+4. Abort at the knob: press, turn to Abort, press, one detent to YES, press.
+<<<
+PASS: >>>
+- `heat_en` a square wave at about 5 Hz, its frequency recorded.
+- `heat_en_dc` settled above the coil transistor's threshold; the settled level recorded against the AO3400A's 4.5 V figure (`HWR-01` notes it may be near 2.7 V).
+- `ssr` rising edges at the window period, 2 s by default, within 1 %; no on or off interval shorter than the 100 ms minimum.
+- State `running`, then `idle` or `aborted` after step 4, with `heat_en` quiet within 350 ms.
+<<<
+STATUS: Blocked
+NOTES: >>>
+B2 because a firing without current latches `NO HEAT` within 30 s. B3 and B4
+are covered by `kilnbench`. Automated in `tests/test_st03_firing.py`, which
+records the whole firing with the logic analyser and checks, beyond the pass
+criteria above: the knob's presses and detents as the DUT saw them; every
+supervisor frame decoded, CRC-clean, without a sequence gap, at 4 Hz or more,
+permitting and not tripped; its chamber reading within 5 °C of the simulated
+one; `COIL_PERMIT` high throughout; and no `ALARM` edge.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HW-05
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SYS-HW-07
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-HMI-10
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-HMI-11
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-CTL-07
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-CTL-08
+  ROLE: Verifies
+
+[TEST_CASE]
+UID: ST-04
+TITLE: A stopped ESP32 lets the contactor go within one second
+STATEMENT: >>>
+Heat shall be held on only by continuous software activity. When the ESP32
+stops, by reset or by hanging, `HEAT_EN` stops toggling and the charge pump shall
+release the coil within 1 s with no firmware involved.
+<<<
+SETUP: >>>
+FIRING.
+<<<
+PROCEDURE: >>>
+1. `measure.latency`: stimulus `digital.set` `esp_en` low; response `heat_en` `quiet_ms` 350. Record the latency.
+2. Repeat with response `heat_en_dc` `below_v` 0.8, and separately `adc.capture` on `heat_en_dc`, 2000 samples at 1 ms, from the same stimulus.
+3. Release `esp_en`. The board reboots; record whether it resumes or aborts, per the recovery policy.
+4. Repeat steps 1 to 3 ten times.
+<<<
+PASS: >>>
+- Last `heat_en` edge after the stimulus: at most one safety period, about 100 ms. Its spread over ten runs recorded.
+- `heat_en_dc` below 0.8 V within 1 s of the last edge in every run; worst case recorded. The capture shows a monotonic decay with τ near 155 ms and no plateau.
+- No `ssr` edge after the stimulus.
+<<<
+STATUS: Blocked
+NOTES: >>>
+Needs FIRING, so B2 to B4. A deliberately hanging build (a test image whose
+safety task stops) is the second variant `SYS-SAF-02` names and should be run on
+each hardware revision; reset alone tests the hardware half.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SAF-02
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SYS-HW-07
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SYS-SAF-01
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: HWR-01
+  ROLE: Verifies
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SECT-ST-3
+TITLE: 3. The independent supervisor
+
+[TEST_CASE]
+UID: ST-05
+TITLE: The supervisor trips on over-temperature with the controller held in reset
+STATEMENT: >>>
+The supervisor shall withdraw its permit above 1350 °C on its own. This is the
+independence test of test concept §5.7: the one experiment that distinguishes
+this design from the one it replaced, to be run and recorded on every hardware
+revision.
+<<<
+SETUP: >>>
+IDLE, with B1. `digital.set` `esp_en` low and held for the whole test, so that
+nothing on the ESP32 can act.
+<<<
+PROCEDURE: >>>
+1. Confirm `coil_permit` high.
+2. `thermocouple.ramp` both couples to 1340 °C over 120 s; hold 30 s.
+3. `measure.latency`: stimulus `thermocouple.set` both to 1360 °C; response `coil_permit` `falling`.
+4. Return both to 25 °C and wait 30 s.
+5. Release `esp_en`; read `GET /api/status` for the supervisor's trip reason.
+6. Clear (ST-06), then repeat steps 2 and 3 raising `tc1` only, with `tc2` held at 1300 °C. At 1340 °C the two are 40 °C apart, inside the disagreement band; at 1360 °C they are 60 °C apart, but the over-temperature trip comes within a cycle, long before the 10 s the disagreement rule waits.
+<<<
+PASS: >>>
+- `coil_permit` high throughout step 2: no trip at 1340 °C.
+- `coil_permit` falls after step 3; latency recorded, within one supervisor cycle plus conversion time (expected well under 500 ms).
+- After step 4, `coil_permit` stays low: the trip latched (see ST-06).
+- The reported reason is over-temperature.
+- Step 6 trips at 1360 °C with the reason over-temperature: the supervisor acts on the higher couple, not an average (which would be 1330 °C).
+<<<
+STATUS: Blocked
+NOTES: >>>
+B1: the profile caps the couples at 1300 °C. The jump in step 3 is not physical;
+it is used because the threshold, not the rate, is under test, and the
+supervisor has no rate rule.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SAF-25
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SYS-HW-26
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SYS-HW-27
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SYS-SAF-01
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-37
+  ROLE: Verifies
+
+[TEST_CASE]
+UID: ST-06
+TITLE: The supervisor's latch clears only by a held press of its own button
+STATEMENT: >>>
+A supervisor trip shall stay latched until the condition is gone **and** CLEAR
+is seen released and then held for 500 ms, or the board is power-cycled. A button
+held from power-on, a short press and anything the controller sends shall not
+clear it.
+<<<
+SETUP: >>>
+Latched over-temperature trip from ST-05, couples back at 25 °C, ESP32 running.
+<<<
+PROCEDURE: >>>
+1. `digital.pulse` `sup_clear` low for 400 ms. Wait 2 s.
+2. Pulse `sup_clear` low for 600 ms, with `measure.latency` from the pulse's start to `coil_permit` `rising`.
+3. Trip again (ST-05 steps 2 and 3, `tc1` only). With the couples still at 1360 °C, pulse `sup_clear` for 600 ms.
+4. Couples back to 25 °C. Hold `sup_clear` low, cycle `supply` off for 2 s and on, keep `sup_clear` low for 5 s after, then release.
+5. Trip again, then cycle `supply` with `sup_clear` released.
+6. While latched, reboot the ESP32 (`esp_en` pulse) and acknowledge at the knob.
+<<<
+PASS: >>>
+- Step 1: `coil_permit` stays low.
+- Step 2: rises; latency recorded, about 500 ms from the press.
+- Step 3: stays low; the condition is still present.
+- Step 4: permit stays low after power-up while held, and rises only after a release followed by a new 500 ms hold. If the supervisor starts with no latch after a power cycle (it may), the held line must not have cleared anything it then latches.
+- Step 5: permit high after the power cycle with no press.
+- Step 6: permit stays low; nothing on the controller side clears the supervisor.
+<<<
+STATUS: Blocked
+NOTES: >>>
+Blocked on B1 through ST-05. Step 4 is the stuck-line case the edge triggering of
+`SWR-SAF-32` exists for.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SAF-26
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SYS-HW-28
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SYS-HW-27
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-32
+  ROLE: Verifies
+
+[TEST_CASE]
+UID: ST-07
+TITLE: A broken couple is detected, and two broken couples stop the heat
+STATEMENT: >>>
+An open thermocouple shall be detected by its MAX31856 and reported. With one
+couple left the supervisor shall go on protecting on it; with none, heating shall
+be de-energised and a fault latched, within the times of `SWR-NFR-04` once the
+fault is past its grace period.
+<<<
+SETUP: >>>
+FIRING.
+<<<
+PROCEDURE: >>>
+1. `relay.set` `tc1_wire` open. Watch `tc1_fault` with `edge.start`; poll `GET /api/status` every 250 ms for 30 s.
+2. Close `tc1_wire`, let the firing continue 30 s.
+3. `measure.latency`: stimulus `relay.set` `tc1_wire` and `tc2_wire` open in one sequence step each at the same `at_ms`; response `coil_permit` `falling`. Then from the same stimulus in a repeat run, response `heat_en` `quiet_ms` 350.
+4. Repeat step 3 ten times, from FIRING each time.
+<<<
+PASS: >>>
+- Step 1: `tc1_fault` falls; the API reports the couple faulted and the supervisor protecting on one couple; `coil_permit` stays high; the firing continues.
+- Step 3: `coil_permit` falls and `heat_en` goes quiet; a fault is latched. Latencies recorded. The grace periods (`SWR-ACQ-12`, the supervisor's persistence) are subtracted to give the time from "detectable" to "heat off", which shall be at most 500 ms, and to "contactor open", at most 1 s.
+- The spread over ten runs recorded: the front end detects an open circuit only during its own test, so a spread is expected.
+<<<
+STATUS: Blocked
+NOTES: >>>
+Needs FIRING. The relay's own opening time counts against the DUT and is a few
+milliseconds; record the relay part number with the result.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SAF-25
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SYS-SAF-01
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SYS-HW-02
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-04
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-37
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-NFR-04
+  ROLE: Verifies
+
+[TEST_CASE]
+UID: ST-08
+TITLE: Two couples that disagree are a fault
+STATEMENT: >>>
+When both couples are valid and differ by more than 50 °C for 10 s, the
+supervisor shall latch a fault. A difference inside the band, or outside it for
+less than the confirmation period, shall not.
+<<<
+SETUP: >>>
+IDLE. `edge.start` on `coil_permit` for the whole test.
+<<<
+PROCEDURE: >>>
+1. `tc1` 500 °C, `tc2` 545 °C. Hold 60 s.
+2. `tc2` 560 °C for 8 s, then back to 545 °C. Hold 30 s.
+3. `tc2` 560 °C and hold. Record the time from the step to `coil_permit` falling.
+<<<
+PASS: >>>
+- Steps 1 and 2: `coil_permit` stays high.
+- Step 3: falls 10 s after the step, within one supervisor cycle; the reason reported is disagreement. The time recorded.
+<<<
+STATUS: Ready
+NOTES: >>>
+The supervisor trips in IDLE as well, so no firing is needed. The permit is the
+observable; the coil is not energised in IDLE.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SAF-25
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-37
+  ROLE: Verifies
+
+[TEST_CASE]
+UID: ST-09
+TITLE: A silent supervisor is a sensor fault at the controller
+STATEMENT: >>>
+The controller shall treat a stale report as a sensor fault. With the supervisor
+held in reset its permit falls in hardware at once, and the controller shall
+latch a thermocouple communications fault after the staleness threshold
+(0.75 s) and the acquisition grace (5 s by default).
+<<<
+SETUP: >>>
+FIRING. `edge.start` on `heat_en` and `coil_permit`.
+<<<
+PROCEDURE: >>>
+1. Before the stimulus, read `GET /api/status` ten times at 100 ms and record how far the reported chamber temperature's timestamp advances: the report rate as the controller sees it.
+2. `digital.set` `sup_reset` low and hold. Poll `GET /api/status` every 250 ms.
+3. After 10 s release `sup_reset`.
+<<<
+PASS: >>>
+- Step 1: reports arrive at 4 Hz or faster.
+- Step 2: `coil_permit` falls within milliseconds (the pull-down of `HWR-03`); `heat_en` stops toggling; a thermocouple communications fault is latched at most 6 s after the stimulus. The time recorded.
+- Step 3: the fault stays latched with the supervisor back and reporting.
+<<<
+STATUS: Blocked
+NOTES: >>>
+Needs FIRING. Step 1 reads the rate at the controller, which is what
+`SYS-SAF-27` cares about: whether the controller has a fresh reading. The logic
+analyser measures the supervisor's side of the same link directly, frame by
+frame, and ST-03 already asserts it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SAF-27
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SYS-HW-27
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: HWR-03
+  ROLE: Verifies
+
+[TEST_CASE]
+UID: ST-15
+TITLE: A healthy board does not trip on its own coil readback
+STATEMENT: >>>
+With the lid shut and no firing, the supervisor shall not latch "permit stuck":
+a coil that is commanded off and is off is not a fault. This is the first test
+to run on a new board, because the readback's polarity is in doubt (see
+[`bench.md`](bench.md)) and every other test depends on it.
+<<<
+SETUP: >>>
+SAFE. `edge.start` on `coil_permit` and `coil_feedback`.
+<<<
+PROCEDURE: >>>
+1. Bring the board to IDLE. Wait 30 s.
+2. `digital.read` `coil_feedback` every second; `GET /api/status` for any supervisor reason.
+3. Open `lid` for 5 s, close it, wait 30 s.
+<<<
+PASS: >>>
+- `coil_permit` high throughout, no supervisor reason reported.
+- The level of `coil_feedback` with the coil off recorded, against the polarity the supervisor expects (`SUP_PERMIT_SENSE_ACTIVE_HIGH`).
+<<<
+STATUS: Ready
+NOTES: >>>
+If it fails 2 s after power-up, that is the inversion suspected in `bench.md`, and
+it is a board or firmware defect, not a bench one. A stuck-on coil with the
+permit withdrawn, the fault this rule exists for, cannot be presented without
+forcing the coil, which the bench cannot do.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HW-26
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-38
+  ROLE: Verifies
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SECT-ST-4
+TITLE: 4. Lid interlock
+
+[TEST_CASE]
+UID: ST-10
+TITLE: Opening the lid stops the heat within one safety cycle
+STATEMENT: >>>
+Opening the lid shall de-energise heating at once, in hardware through the series
+contact and in firmware through the sense input, and shall latch a fault if it
+stays open longer than the confirmation period (0.2 s) during a heating state.
+<<<
+SETUP: >>>
+FIRING.
+<<<
+PROCEDURE: >>>
+1. `measure.latency`: stimulus `relay.set` `lid` open; response `heat_en` `quiet_ms` 350. Close `lid` after 100 ms (shorter than the confirmation period) by a sequence step.
+2. From FIRING again: same stimulus, response `heat_en_dc` `below_v` 0.8; leave `lid` open 2 s.
+3. Close `lid`, try to acknowledge at the knob with the lid closed; repeat with it open.
+<<<
+PASS: >>>
+- Step 1: `heat_en` quiet within one safety cycle of the lid opening (about 100 ms plus `quiet_ms`' reference to the last edge); no fault latched for the 100 ms opening; heating resumes.
+- Step 2: a door fault latched; the coil released within 1 s; latencies recorded.
+- Step 3: the fault refuses to clear with the lid open (`SWR-SAF-18`) and clears with it shut.
+<<<
+STATUS: Blocked
+NOTES: >>>
+Needs FIRING. The single `lid` relay opens the series contact and the sense line
+together, so this proves the pair, not each path alone (`SYS-HW-21` wants both);
+see the bench gaps.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HW-21
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-31
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-18
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: HWR-26
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: HWR-27
+  ROLE: Verifies
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SECT-ST-5
+TITLE: 5. Heater current
+
+[TEXT]
+STATEMENT: >>>
+All four need the current gate of bench change B2, and all four are at signal
+level: `CURR_SENSE` is driven as a voltage with the CT unplugged. They verify
+the firmware's electrical detections on real silicon, sampling real analogue;
+they do not verify the CT, its burden or its filter, and they do not meet
+`SWR-TST-28`.
+<<<
+
+[TEST_CASE]
+UID: ST-11
+TITLE: Current with the SSR off is found to be a shorted SSR
+STATEMENT: >>>
+Current during commanded-off windows shall latch a fault and de-energise heating
+within 1 s of the offending window. The weld discrimination shall then drop the
+contactor and, when current stops, conclude a shorted SSR within a further 3 s.
+<<<
+SETUP: >>>
+FIRING, at least two minutes in, so that a reference current exists.
+<<<
+PROCEDURE: >>>
+1. `digital.set` `cur_short` high: current whenever the coil is energised.
+2. `edge.start` on `heat_en`, `ssr`; poll `GET /api/status` every 100 ms.
+3. Record the time of the first commanded-off window after step 1 (the next `ssr` falling edge), the last `heat_en` edge, the coil release, and the time the fault appears.
+<<<
+PASS: >>>
+- Heat off within 1 s of the end of the first offending window plus the two-window confirmation.
+- The verdict is SSR shorted (the gate stops the current with the coil), within 3 s of heat off.
+<<<
+STATUS: Blocked
+NOTES: >>>
+B2.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SAF-01
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SYS-HW-11
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-25
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-27
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-NFR-27
+  ROLE: Verifies
+
+[TEST_CASE]
+UID: ST-12
+TITLE: Current that survives the contactor is found to be a weld
+STATEMENT: >>>
+When current persists after the contactor has been dropped, the verdict shall be
+**contactor welded**, the instruction shall be to isolate the kiln at its supply,
+the fault shall not be clearable, and the buzzer shall be silenceable.
+<<<
+SETUP: >>>
+FIRING, at least two minutes in.
+<<<
+PROCEDURE: >>>
+1. `digital.set` `cur_weld` high.
+2. As ST-11 steps 2 and 3.
+3. Acknowledge at the knob; then press again with `edge.start` on `alarm`.
+4. Cycle `supply` with `cur_weld` still high; read the fault after boot.
+<<<
+PASS: >>>
+- The verdict is contactor welded, within 1 s plus 3 s as in ST-11.
+- The acknowledgement does not clear it; the buzzer stops on the press and stays quiet (see ST-17).
+- After the power cycle the fault is still latched.
+<<<
+STATUS: Blocked
+NOTES: >>>
+B2. Emulates the weld at the signal: `SWR-TST-28` asks for real contacts, which
+this bench does not have.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SAF-01
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-27
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-20
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-17
+  ROLE: Verifies
+
+[TEST_CASE]
+UID: ST-13
+TITLE: No current when commanded on is a fault long before the thermal backstop
+STATEMENT: >>>
+Conduction current below 20 % of the reference during commanded-on windows for
+30 s shall latch a fault: an open element, a failed SSR, a blown fuse.
+<<<
+SETUP: >>>
+FIRING, at least two minutes in.
+<<<
+PROCEDURE: >>>
+1. `digital.set` `cur_open` high.
+2. Poll `GET /api/status` every second; `edge.start` on `heat_en`.
+<<<
+PASS: >>>
+- Fault `NO HEAT` latched between 30 s and 30 s plus one SSR window after step 1; time recorded.
+- Heat off within 500 ms of the fault.
+<<<
+STATUS: Blocked
+NOTES: >>>
+B2.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SAF-01
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-26
+  ROLE: Verifies
+
+[TEST_CASE]
+UID: ST-14
+TITLE: A firing does not start without a current transformer
+STATEMENT: >>>
+With current monitoring enabled and no signal at all on `CURR_SENSE`, the board
+shall report the transformer absent and refuse to start a firing.
+<<<
+SETUP: >>>
+IDLE, with B2 for the second half.
+<<<
+PROCEDURE: >>>
+1. `analog.set` `ct` to 1.65 V, a flat level with no AC (B2's gate bypassed, or the bench as it stands).
+2. `GET /api/current`, `GET /api/status`.
+3. Run the FIRING knob sequence.
+4. Switch the gate's idle level on (noise floor only) and repeat 2 and 3.
+<<<
+PASS: >>>
+- Steps 2 and 3: the CT reported absent; the start refused, state stays `idle`, no `heat_en` edge.
+- Step 4: the CT reported present with near-zero current, and the start accepted.
+<<<
+STATUS: Ready
+NOTES: >>>
+The first half runs on the bench as it stands, and is the first evidence of the
+noise floor the B2 gate has to sit above.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HW-16
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SYS-HW-17
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-CUR-11
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-CUR-12
+  ROLE: Verifies
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SECT-ST-6
+TITLE: 6. Timing, annunciation and persistence
+
+[TEST_CASE]
+UID: ST-16
+TITLE: The loop holds its timing under network load
+STATEMENT: >>>
+Measured on target, under network load: the control period within ±5 %, no
+cycle delayed more than 50 ms by non-safety work, the supervisor evaluating at
+least 4 times a second, and heat off within 500 ms of a detectable condition.
+<<<
+SETUP: >>>
+FIRING. A host load generator: four clients polling `GET /api/status`, one
+holding `GET /api/events`, one downloading `GET /api/log` as CSV in a loop.
+<<<
+PROCEDURE: >>>
+1. Without load: `edge.start` on `heat_en` and `ssr` for 60 s.
+2. With load: the same for 10 minutes.
+3. With load: ST-10 step 1, ten times.
+<<<
+PASS: >>>
+- `heat_en` half-periods (the safety cycle) at 100 ms: mean, standard deviation and maximum recorded; maximum within 150 ms.
+- `ssr` window period within ±5 % of 2 s in every window.
+- The lid latencies under load within the same 500 ms as without; worst case recorded.
+- Supervisor rate from ST-09 step 1 under load: at least 4 Hz.
+<<<
+STATUS: Blocked
+NOTES: >>>
+`SWR-TST-18` asks for these as numbers, so the record carries the histograms,
+not a verdict. `heat_en` toggling in the safety task is what makes it a direct
+view of that task's period.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SAF-02
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-NFR-01
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-NFR-02
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-NFR-03
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-NFR-04
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-TST-18
+  ROLE: Verifies
+
+[TEST_CASE]
+UID: ST-17
+TITLE: The buzzer's two rhythms, and silencing it
+STATEMENT: >>>
+The on-board buzzer shall sound the fault rhythm (six 60 ms chirps, 400 ms gap,
+repeating) on a fault and the completion rhythm (three 90 ms chirps) on
+completion. An acknowledge press shall silence it, also when the fault cannot be
+cleared, and a different fault shall sound again.
+<<<
+SETUP: >>>
+IDLE.
+<<<
+PROCEDURE: >>>
+1. `thermocouple.set` both couples to 1295 °C: above the controller's maximum (1280 °C) by more than its 10 °C margin, so it latches over-temperature in any state. `edge.start` on `alarm` for 5 s; `edge.read`.
+2. Press `enc_btn`, with the couples still at 1295 °C so that the fault cannot clear. `edge.start` on `alarm` for 10 s; `GET /api/status`.
+3. Open `tc1_wire` and `tc2_wire`. After the acquisition grace (5 s) the controller's fault becomes a thermocouple fault. `edge.start` on `alarm` for 10 s.
+4. Clear everything; run a short program to completion (with B2 to B4); `edge.start` on `alarm` across the end.
+<<<
+PASS: >>>
+- Step 1: on-times 60 ms and gaps 60 ms within 5 %, a 400 ms gap after every sixth chirp.
+- Step 2: no edge on `alarm` after the press; over-temperature still latched; the fault screen's silenced marker is the display's business and is tested on the host.
+- Step 3: the fault rhythm again, for the new fault code.
+- Step 4: three 90 ms chirps, then nothing for the configured duration.
+<<<
+STATUS: Ready
+NOTES: >>>
+Steps 1 to 3 run without a firing and within the profile's 1300 °C cap. Step 4
+is blocked on B2 to B4. The audible part, that the rhythms can be told apart
+through a door, is a listening test and is not claimed here; the rhythms are.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HW-09
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-20
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-RUN-06
+  ROLE: Verifies
+
+[TEST_CASE]
+UID: ST-18
+TITLE: A latched fault survives a power cut and keeps the heat off
+STATEMENT: >>>
+A fault latched before a power loss shall still be latched after it, the board
+shall not heat on the way back up, and the fault shall need an acknowledgement.
+<<<
+SETUP: >>>
+IDLE.
+<<<
+PROCEDURE: >>>
+1. Latch over-temperature (ST-17 step 1), return both couples to 25 °C, and open `supply` 50 ms after the fault appears in `GET /api/status`.
+2. After 5 s close it; `edge.start` on `heat_en`, `ssr`.
+3. `GET /api/status` after boot. Acknowledge at the knob.
+<<<
+PASS: >>>
+- After boot the same fault is latched; no edge on `heat_en` or `ssr`.
+- The acknowledgement clears the controller's fault (and only it: the supervisor's latch is ST-06's business).
+<<<
+STATUS: Ready
+NOTES: >>>
+`SWR-SAF-17` says the fault is in storage before the alarm sounds, so step 1 could
+also be triggered from the first `alarm` edge with `measure.latency` and a
+`relay.set` step, which is the harder version and worth running.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SAF-01
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-SAF-17
+  ROLE: Verifies
+
+[TEST_CASE]
+UID: ST-19
+TITLE: The knob counts one step per detent, in the right direction
+STATEMENT: >>>
+The encoder shall produce exactly one step per detent in each direction, at
+speeds up to a fast hand, and contact bounce shall not add steps.
+<<<
+SETUP: >>>
+IDLE, on the program list (two presses from the main screen).
+<<<
+PROCEDURE: >>>
+1. `freq.quadrature` `enc` forward for exactly N detents (N = 1, 2, 5), at 5, 20 and 50 detents a second; then start that program (press, one detent, press).
+2. The same in reverse from the end of the list.
+3. `GET /api/status` after each start for the running program's name; abort at the knob.
+<<<
+PASS: >>>
+- The started program is the Nth in every case, in both directions.
+- Forward is clockwise on the panel; the direction recorded settles tasklist `M5`.
+<<<
+STATUS: Blocked
+NOTES: >>>
+B3: counted detents. Starting a firing in step 1 needs B2 as well, or the start is
+refused (ST-14); reading the selected program without starting is not possible
+through the read-only API.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HW-05
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: SWR-HMI-09
+  ROLE: Verifies
+
+[[/SECTION]]
