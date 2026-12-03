@@ -45,6 +45,7 @@ const char *const k_str[KILN_HMI_STR_COUNT][KILN_LANG_COUNT] = {
     { "HOLD",              "WARTET" },
     { "ACK?",              "QUIT?" },
     { "DOOR",              "TUER" },
+    { "ALARM SILENCED",    "ALARM STUMM" },
 
     /* Menu */
     { "Start program",     "Programm starten" },

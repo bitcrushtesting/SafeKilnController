@@ -196,6 +196,121 @@ KILN_TEST(swrhmi06_the_fault_cause_is_rendered_in_the_configured_language)
               "SWR-HMI-15: the cause did not change with the language");
 }
 
+/*
+ * @relation(SWR-SAF-20, scope=function)
+ */
+KILN_TEST(swrsaf20_a_press_while_the_completion_alarm_sounds_silences_it)
+{
+    kiln_hmi_t h; kiln_hmi_init(&h, 0);
+    kiln_hmi_view_t v = base_view();
+    v.snap.state     = (uint8_t)KILN_STATE_COMPLETE;
+    v.alarm_sounding = true;
+    (void)feed(&h, &v, KILN_INPUT_NONE);
+
+    /* The first press quiets the buzzer and does not open the menu... */
+    const kiln_hmi_action_t a = feed(&h, &v, KILN_INPUT_PRESS);
+    CHECK_EQ_INT(a.kind, KILN_HMI_ACT_SILENCE_ALARM);
+    CHECK_EQ_INT(h.screen, KILN_HMI_SCREEN_MAIN);
+
+    /* ...and once it is quiet, the press is the menu's again. */
+    v.alarm_sounding = false;
+    const kiln_hmi_action_t b = feed(&h, &v, KILN_INPUT_PRESS);
+    CHECK_EQ_INT(b.kind, KILN_HMI_ACT_NONE);
+    CHECK_EQ_INT(h.screen, KILN_HMI_SCREEN_MENU);
+}
+
+/* Unlit pixels inside a rectangle: text knocked out of the inverted banner. */
+static int dark(const kiln_hmi_t *h, int x0, int y0, int w, int hgt)
+{
+    return (w * hgt) - ink(h, x0, y0, w, hgt);
+}
+
+/*
+ * @relation(SWR-HMI-06, scope=function)
+ */
+KILN_TEST(swrhmi06_the_banner_names_the_fault_when_the_name_fits)
+{
+    kiln_hmi_t h; kiln_hmi_init(&h, 0);
+    kiln_hmi_view_t v = base_view();
+
+    /* "FAULT 22" and "WELDED" fit, and the name is visible on the banner --
+     * it used to be drawn lit on lit, which is no text at all. */
+    v.fault    = KILN_FAULT_CONTACTOR_WELDED;
+    v.language = KILN_LANG_EN;
+    (void)feed(&h, &v, KILN_INPUT_NONE);
+    CHECK(dark(&h, 80, 2, 46, 7) > 20);
+
+    /* "STOERUNG 12" and "GEHAEUSE HEISS" are 25 characters on a 21-character
+     * panel: the name goes, the banner stays whole and the number readable. */
+    v.fault    = KILN_FAULT_CASE_OVERTEMP;
+    v.language = KILN_LANG_DE;
+    (void)feed(&h, &v, KILN_INPUT_NONE);
+    CHECK_EQ_INT(dark(&h, 72, 0, 56, 12), 0);
+    CHECK(dark(&h, 2, 2, 66, 7) > 20);
+}
+
+/*
+ * @relation(SWA-22, scope=function)
+ */
+KILN_TEST(swa22_a_supervisor_name_too_long_for_the_banner_is_dropped)
+{
+    kiln_hmi_t h; kiln_hmi_init(&h, 0);
+    kiln_hmi_view_t v = base_view();
+    v.fault       = KILN_FAULT_OVERTEMP;
+    v.sup_fitted  = true;
+    v.sup_tripped = true;
+    v.sup_reason  = KILN_SUP_OVERTEMP;
+    (void)feed(&h, &v, KILN_INPUT_NONE);
+    /* "SUPERVISOR" and "SUPERVISOR OVER-TEMP" cannot share a row. */
+    CHECK_EQ_INT(dark(&h, 72, 0, 56, 12), 0);
+}
+
+/*
+ * @relation(SWR-SAF-20, scope=function)
+ */
+KILN_TEST(swrsaf20_the_fault_screen_says_when_the_buzzer_was_silenced)
+{
+    kiln_hmi_t h; kiln_hmi_init(&h, 0);
+    kiln_hmi_view_t v = base_view();
+    v.fault = KILN_FAULT_CONTACTOR_WELDED;
+
+    for (int lang = 0; lang < (int)KILN_LANG_COUNT; lang++) {
+        v.language = (kiln_lang_t)lang;
+
+        v.alarm_silenced = false;
+        (void)feed(&h, &v, KILN_INPUT_NONE);
+        CHECK_EQ_INT(ink(&h, 64, 55, 64, 9), 0);
+
+        /* Inverted, like the banner: a filled bar with the words cut out. */
+        v.alarm_silenced = true;
+        (void)feed(&h, &v, KILN_INPUT_NONE);
+        CHECK_MSG(ink(&h, 64, 55, 64, 9) > 200,
+                  "SWR-SAF-20: no silenced marker in language %d", lang);
+        CHECK_EQ_INT(h.screen, KILN_HMI_SCREEN_FAULT);
+    }
+}
+
+/*
+ * @relation(SWR-SAF-20, scope=function)
+ */
+KILN_TEST(swrsaf20_the_marker_row_never_costs_a_fault_its_instruction)
+{
+    /* The marker has the bottom row to itself, so no cause may need it: every
+     * fault, in every language, has to finish above it, or the end of the
+     * sentence -- the instruction -- would be what the marker covers. */
+    for (int lang = 0; lang < (int)KILN_LANG_COUNT; lang++) {
+        for (int f = 1; f <= (int)KILN_FAULT_DOOR_OPEN; f++) {
+            kiln_hmi_t h; kiln_hmi_init(&h, 0);
+            kiln_hmi_view_t v = base_view();
+            v.language = (kiln_lang_t)lang;
+            v.fault    = (kiln_fault_t)f;
+            (void)feed(&h, &v, KILN_INPUT_NONE);
+            CHECK_MSG(ink(&h, 0, 55, 128, 9) == 0,
+                      "fault %d in language %d runs into the marker row", f, lang);
+        }
+    }
+}
+
 /* --- starting a firing, which is the path that matters ------------------- */
 
 /*

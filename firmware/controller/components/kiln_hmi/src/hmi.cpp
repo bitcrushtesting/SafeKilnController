@@ -182,9 +182,22 @@ void draw_fault(kiln_hmi_t *h, const kiln_hmi_view_t *v)
                        (unsigned)v->fault);
     }
     kiln_fb_text(&h->fb, 2, 2, buf, 1, false);
-    kiln_fb_text_right(&h->fb, KILN_DISPLAY_W - 2, 2,
-                       sup_blame ? kiln_sup_reason_label_in(v->sup_reason, v->language)
-                                 : kiln_fault_label_in(v->fault, v->language), 1);
+
+    /* The short name, right-aligned and knocked out of the banner like the
+     * left half (kiln_fb_text_right draws lit pixels, which on a lit banner
+     * drew nothing).  Dropped when it does not fit beside the left half with
+     * a character's gap: the number identifies the fault and the cause below
+     * names it in full, so a collision would cost legibility and save
+     * nothing.  "STOERUNG 12" and "GEHAEUSE HEISS" are 25 characters on a
+     * 21-character panel, and every supervisor name is longer still. */
+    const char *label = sup_blame ? kiln_sup_reason_label_in(v->sup_reason, v->language)
+                                  : kiln_fault_label_in(v->fault, v->language);
+    const int   lx    = (label != nullptr)
+                      ? KILN_DISPLAY_W - 2 - kiln_fb_text_width(label, 1) : 0;
+    if ((label != nullptr) && (label[0] != '\0') &&
+        (lx >= 2 + kiln_fb_text_width(buf, 1) + 6)) {
+        kiln_fb_text(&h->fb, lx, 2, label, 1, false);
+    }
 
     /* The cause, wrapped to the panel.  Word wrapping rather than hard cuts:
      * these sentences are the operator's instructions, and a word split across
@@ -196,9 +209,13 @@ void draw_fault(kiln_hmi_t *h, const kiln_hmi_view_t *v)
     const char *cause = sup_blame
                       ? kiln_sup_reason_panel_in(v->sup_reason, v->language)
                       : kiln_fault_panel_in(v->fault, v->language);
+    /* Five lines at the font's own 8 px pitch, from just under the banner:
+     * the longest panel text wraps to five, and that leaves the bottom row
+     * free for the silenced marker without ever shortening an instruction. */
     const int   cols  = KILN_DISPLAY_W / 6;
-    int         y     = 16;
-    while ((*cause != '\0') && y < (KILN_DISPLAY_H - 8)) {
+    const int   last  = KILN_DISPLAY_H - 8;   /* the marker's row */
+    int         y     = 14;
+    while ((*cause != '\0') && y + 8 <= last) {
         int take = 0, last_space = -1;
         while (take < cols && cause[take] != '\0') {
             if (cause[take] == ' ') { last_space = take; }
@@ -214,7 +231,15 @@ void draw_fault(kiln_hmi_t *h, const kiln_hmi_view_t *v)
 
         cause += take;
         while (*cause == ' ') { cause++; }
-        y += 9;
+        y += 8;
+    }
+
+    /* SWR-SAF-20: inverted like the banner, so it reads as a state of the
+     * fault and not as more of the instruction above it. */
+    if (v->alarm_silenced) {
+        const char *m = S(v, KILN_HMI_STR_SILENCED);
+        kiln_fb_text_inv(&h->fb, KILN_DISPLAY_W - kiln_fb_text_width(m, 1) - 2,
+                         last, m, 1);
     }
 }
 
@@ -562,13 +587,19 @@ kiln_hmi_action_t kiln_hmi_update(kiln_hmi_t *h, const kiln_hmi_view_t *view,
         case KILN_HMI_SCREEN_FAULT:
             /* SWR-HMI-10: acknowledging is one of the things the local input
              * must be able to do.  Whether it is *allowed* is SWR-SAF-18's
-             * decision, made in kiln_app, not here: the HMI asks. */
+             * decision, made in kiln_app, not here: the HMI asks.  The same
+             * press silences the buzzer even when clearing is refused
+             * (SWR-SAF-20), which is also kiln_app's to carry out. */
             if (ev == KILN_INPUT_PRESS) { act.kind = KILN_HMI_ACT_ACK_FAULT; }
             break;
 
         case KILN_HMI_SCREEN_MAIN:
             if (ev == KILN_INPUT_PRESS) {
-                if (view->awaiting_ack) {
+                if (view->alarm_sounding) {
+                    /* SWR-SAF-20: the first press quiets the buzzer, and the
+                     * menu is one more press away. */
+                    act.kind = KILN_HMI_ACT_SILENCE_ALARM;
+                } else if (view->awaiting_ack) {
                     act.kind = KILN_HMI_ACT_ACK_SEGMENT;
                 } else {
                     h->screen   = KILN_HMI_SCREEN_MENU;

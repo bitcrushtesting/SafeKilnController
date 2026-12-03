@@ -50,7 +50,12 @@ typedef enum {
     KILN_HMI_ACT_PAUSE,
     KILN_HMI_ACT_RESUME,
     KILN_HMI_ACT_ABORT,
+    /* Acknowledging a fault also silences its buzzer (SWR-SAF-20), whether or
+     * not SWR-SAF-18 lets it clear. */
     KILN_HMI_ACT_ACK_FAULT,
+    /* SWR-SAF-20: the acknowledge press with no fault up, which ends the
+     * completion chirps early. */
+    KILN_HMI_ACT_SILENCE_ALARM,
     KILN_HMI_ACT_ACK_SEGMENT,
     /* SWR-NET-11, SWR-NET-12.  The caller runs the scan and the join, because
      * this component commands nothing; it only says what the operator asked
@@ -96,6 +101,13 @@ typedef struct {
     uint32_t        elapsed_s;
     uint32_t        remaining_s;
     bool            awaiting_ack;
+
+    /* SWR-SAF-20: the buzzer is sounding, so a press on the main screen
+     * silences it instead of opening the menu. */
+    bool            alarm_sounding;
+    /* SWR-SAF-20: the latched fault's buzzer was silenced by the operator.
+     * The fault screen says so; the fault itself is unchanged. */
+    bool            alarm_silenced;
 
     /* SWR-HMI-07 */
     bool            net_up;

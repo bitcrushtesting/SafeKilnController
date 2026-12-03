@@ -450,7 +450,11 @@ void hmi_apply(const kiln_hmi_action_t *a)
     case KILN_HMI_ACT_RESUME:      e = kiln_app_resume(&s_app);      break;
     case KILN_HMI_ACT_ABORT:       e = kiln_app_abort(&s_app);       break;
     case KILN_HMI_ACT_ACK_SEGMENT: e = kiln_app_ack_segment(&s_app); break;
+    case KILN_HMI_ACT_SILENCE_ALARM: e = kiln_app_silence_alarm(&s_app); break;
     case KILN_HMI_ACT_ACK_FAULT:
+        /* SWR-SAF-20: the press is heard even when SWR-SAF-18 refuses to clear,
+         * so the buzzer goes quiet first and the clear is attempted after. */
+        (void)kiln_app_silence_alarm(&s_app);
         e = kiln_app_clear_fault(&s_app);
         if (e == KILN_OK) {
             kiln_hal_heat_rearm();      /* SWR-SAF-18: let the output arm again */
@@ -547,6 +551,9 @@ void hmi_build_view(kiln_hmi_view_t *v)
     kiln_app_snapshot(&s_app, &v->snap);
     v->fault      = s_app.fault;
     v->warnings   = s_app.warnings;
+    v->alarm_sounding = kiln_app_alarm_sounding(&s_app);
+    v->alarm_silenced = (s_app.fault != KILN_FAULT_NONE)
+                     && (s_app.alarm_silenced_fault == s_app.fault);
     v->language   = (kiln_lang_t)s_app.cfg.language;
     v->fahrenheit = (s_app.cfg.units != 0u);
     v->elapsed_s  = (uint32_t)s_app.run_elapsed_s;

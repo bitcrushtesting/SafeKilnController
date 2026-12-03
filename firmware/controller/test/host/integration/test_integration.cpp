@@ -773,6 +773,108 @@ KILN_TEST(swrrun06_completion_sounds_the_alarm_for_its_configured_duration)
     CHECK_OK(kiln_app_idle(&r.app));
 }
 
+/* --- the acknowledge button and the buzzer, SWR-SAF-20 --------------------- */
+
+/* Records what the application last asked the buzzer to do. */
+typedef struct {
+    kiln_alarm_pattern_t pattern;
+    unsigned             sets;
+} alarm_rec_t;
+
+static void alarm_rec_set(void *ctx, kiln_alarm_pattern_t pattern)
+{
+    alarm_rec_t *a = static_cast<alarm_rec_t *>(ctx);
+    a->pattern = pattern;
+    a->sets++;
+}
+
+/*
+ * @relation(SWR-SAF-20, scope=function)
+ */
+KILN_TEST(swrsaf20_acknowledging_silences_a_fault_that_cannot_be_cleared)
+{
+    rig_t r;
+    rig_init(&r, 20.0f);
+    alarm_rec_t rec = {};
+    const kiln_port_alarm_t alarm = { &rec, alarm_rec_set };
+    r.app.ports.alarm = &alarm;
+    rig_run(&r, 2.0);
+
+    /* A welded contactor: SWR-SAF-27 makes it unclearable, which is exactly the
+     * fault whose alarm would otherwise sound until the mains switch. */
+    kiln_sim_inject(&r.sim, KILN_INJ_SSR_SHORTED | KILN_INJ_CONTACTOR_WELD);
+    CHECK_EQ_INT(rig_run_until_fault(&r, 60.0), KILN_FAULT_CONTACTOR_WELDED);
+    CHECK_EQ_INT(rec.pattern, KILN_ALARM_FAULT);
+    CHECK(kiln_app_alarm_sounding(&r.app));
+
+    /* The press: silenced, and still latched. */
+    CHECK_OK(kiln_app_silence_alarm(&r.app));
+    CHECK_ERR(kiln_app_clear_fault(&r.app), KILN_ERR_STATE);
+    CHECK_EQ_INT(rec.pattern, KILN_ALARM_OFF);
+    CHECK(!kiln_app_alarm_sounding(&r.app));
+    CHECK_EQ_INT(r.app.fault, KILN_FAULT_CONTACTOR_WELDED);
+    CHECK_EQ_INT(r.app.state, KILN_STATE_FAULT);
+    CHECK(!r.app.heat_authorised);
+
+    /* The safety cycle keeps evaluating the fault and must not re-sound it. */
+    rig_run(&r, 10.0);
+    CHECK_EQ_INT(rec.pattern, KILN_ALARM_OFF);
+    CHECK_EQ_INT(r.app.fault, KILN_FAULT_CONTACTOR_WELDED);
+}
+
+/*
+ * @relation(SWR-SAF-20, scope=function)
+ */
+KILN_TEST(swrsaf20_a_different_fault_after_silencing_sounds_again)
+{
+    rig_t r;
+    rig_init(&r, 20.0f);
+    alarm_rec_t rec = {};
+    const kiln_port_alarm_t alarm = { &rec, alarm_rec_set };
+    r.app.ports.alarm = &alarm;
+    rig_run(&r, 2.0);
+
+    kiln_sim_inject(&r.sim, KILN_INJ_TC_OPEN);
+    CHECK_EQ_INT(rig_run_until_fault(&r, 60.0), KILN_FAULT_TC_OPEN);
+    CHECK_OK(kiln_app_silence_alarm(&r.app));
+    rig_run(&r, 1.0);
+    CHECK_EQ_INT(rec.pattern, KILN_ALARM_OFF);
+
+    /* Silencing is per fault: the next one is news.  Forced directly, because
+     * what is under test is the alarm's bookkeeping, not a detector. */
+    r.app.alarm_silenced_fault = KILN_FAULT_TC_OPEN;
+    r.app.fault = KILN_FAULT_OVERTEMP;
+    CHECK(kiln_app_alarm_sounding(&r.app));
+}
+
+/*
+ * @relation(SWR-SAF-20, scope=function)
+ */
+KILN_TEST(swrsaf20_acknowledging_ends_the_completion_alarm_early)
+{
+    rig_t r;
+    rig_init(&r, 20.0f);
+    alarm_rec_t rec = {};
+    const kiln_port_alarm_t alarm = { &rec, alarm_rec_set };
+    r.app.ports.alarm = &alarm;
+    rig_run(&r, 2.0);
+
+    const kiln_program_t p = simple_program(200, 3600, 0);
+    CHECK_OK(kiln_app_start(&r.app, &p));
+    CHECK(rig_run_until_not_running(&r, 1200.0));
+    CHECK_EQ_INT(r.app.state, KILN_STATE_COMPLETE);
+    CHECK_EQ_INT(rec.pattern, KILN_ALARM_COMPLETE);
+    CHECK(kiln_app_alarm_sounding(&r.app));
+
+    CHECK_OK(kiln_app_silence_alarm(&r.app));
+    CHECK_EQ_INT(rec.pattern, KILN_ALARM_OFF);
+    CHECK(!r.app.complete_pending);
+    CHECK_EQ_INT(r.app.state, KILN_STATE_COMPLETE);
+
+    /* Nothing sounding: a second press is harmless. */
+    CHECK_OK(kiln_app_silence_alarm(&r.app));
+}
+
 /*
  * @relation(SWA-05, scope=function)
  */

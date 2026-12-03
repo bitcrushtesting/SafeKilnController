@@ -758,7 +758,11 @@ void kiln_app_safety_cycle(kiln_app_t *app, float dt_s)
          * immediate power loss must not lose it, and the alarm is the point at
          * which the operator starts reacting. */
         if ((app->ports.alarm != nullptr) && (app->ports.alarm->set != nullptr)) {
-            app->ports.alarm->set(app->ports.alarm->ctx, KILN_ALARM_FAULT);
+            /* Unless the operator has silenced this very fault; a different one
+             * is news and sounds again. */
+            const bool silenced = (app->alarm_silenced_fault == app->fault);
+            app->ports.alarm->set(app->ports.alarm->ctx,
+                                  silenced ? KILN_ALARM_OFF : KILN_ALARM_FAULT);
         }
         return;
     }
@@ -1208,9 +1212,10 @@ kiln_err_t kiln_app_clear_fault(kiln_app_t *app)
         return KILN_ERR_STATE;
     }
 
-    app->fault         = KILN_FAULT_NONE;
-    app->state         = KILN_STATE_IDLE;
-    app->latched_valid = false;
+    app->fault                = KILN_FAULT_NONE;
+    app->state                = KILN_STATE_IDLE;
+    app->latched_valid        = false;
+    app->alarm_silenced_fault = KILN_FAULT_NONE;
 
     /* The stored copy goes too, or the next boot latches it again (SWR-SAF-17). */
     if (app->ports.kvstore != nullptr) {
@@ -1222,6 +1227,40 @@ kiln_err_t kiln_app_clear_fault(kiln_app_t *app)
         app->ports.alarm->set(app->ports.alarm->ctx, KILN_ALARM_OFF);
     }
     return KILN_OK;
+}
+
+kiln_err_t kiln_app_silence_alarm(kiln_app_t *app)
+{
+    if (app == nullptr) {
+        return KILN_ERR_INVALID_ARG;
+    }
+    if (!kiln_app_alarm_sounding(app)) {
+        return KILN_OK;
+    }
+
+    /* SWR-SAF-20.  Silencing is not clearing: the fault stays latched, the heat
+     * stays off and the screen keeps saying why.  Only the noise stops. */
+    if (app->fault != KILN_FAULT_NONE) {
+        app->alarm_silenced_fault = app->fault;
+    }
+    app->complete_pending = false;
+    kiln_app_log_event(app, KILN_LOGE_OPERATOR);
+
+    if ((app->ports.alarm != nullptr) && (app->ports.alarm->set != nullptr)) {
+        app->ports.alarm->set(app->ports.alarm->ctx, KILN_ALARM_OFF);
+    }
+    return KILN_OK;
+}
+
+bool kiln_app_alarm_sounding(const kiln_app_t *app)
+{
+    if (app == nullptr) {
+        return false;
+    }
+    if (app->fault != KILN_FAULT_NONE) {
+        return app->alarm_silenced_fault != app->fault;
+    }
+    return (app->state == KILN_STATE_COMPLETE) && app->complete_pending;
 }
 
 kiln_err_t kiln_app_manual(kiln_app_t *app, uint16_t duty_permille)
@@ -1370,9 +1409,10 @@ kiln_err_t kiln_app_factory_reset(kiln_app_t *app, kiln_factory_reset_t *out)
      * keeps serving the credentials that were just erased from flash. */
     kiln_config_defaults(&app->cfg);
     (void)kiln_app_apply_config(app, &app->cfg, nullptr);
-    app->fault    = KILN_FAULT_NONE;
-    app->warnings = 0u;
-    app->state    = KILN_STATE_IDLE;
+    app->fault                = KILN_FAULT_NONE;
+    app->alarm_silenced_fault = KILN_FAULT_NONE;
+    app->warnings             = 0u;
+    app->state                = KILN_STATE_IDLE;
 
     /* The run-id sequence restarts, because the records it counted are gone
      * and a kiln whose first firing is number 94 tells its new owner

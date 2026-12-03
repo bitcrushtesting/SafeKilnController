@@ -2610,6 +2610,8 @@ The on-board buzzer ([LINK: SYS-HW-09]) shall sound on any fault and on program 
 - **A fault** is six 60 ms chirps at twice that rate, a 400 ms gap, and again without end until the fault is acknowledged. Twice the chirp rate, a third of the cycle sounding against a twentieth, and a cycle five times shorter: the two differ in rhythm, in rate and in duty, so neither a noisy workshop nor a closed door collapses one into the other.
 
 The patterns are a table in `kiln_core/alarmptn`, and the distinguishability is asserted as a comparison between them rather than described, which is why the verification method changes from Demonstration to Test. A buzzer that cannot be commanded, including a pattern value that is not one of the three, is silent: the failure direction is off, because an operator's only remedy for a buzzer stuck on is the mains switch.
+
+**Amended 2026-12-03: the acknowledge press silences the buzzer.** "Until the fault is acknowledged" left an operator with no way to stop the alarm for a fault [LINK: SWR-SAF-18] refuses to clear, and for [LINK: SWR-SAF-27]'s welded contactor, which is never clearable, that meant the mains switch. The acknowledge press on the local input ([LINK: SWR-HMI-10]) therefore silences the buzzer whether or not the fault clears; the fault stays latched, the heat stays off and the fault screen stays up. The silence applies to the fault code that was showing: a different fault latching afterwards sounds again. With no fault latched, the same press ends the completion pattern early.
 <<<
 VERIFICATION: T
 

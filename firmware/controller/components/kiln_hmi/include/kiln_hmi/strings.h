@@ -55,6 +55,9 @@ typedef enum {
     /* SWR-SAF-31: shown in the slot that would say HEAT, because an open door
      * is why the kiln is not heating. */
     KILN_HMI_STR_DOOR,
+    /* SWR-SAF-20: the fault screen's bottom row once the operator has silenced
+     * the buzzer, so the next person to walk up knows somebody heard it. */
+    KILN_HMI_STR_SILENCED,
 
     /* Menu */
     KILN_HMI_STR_START_PROGRAM,

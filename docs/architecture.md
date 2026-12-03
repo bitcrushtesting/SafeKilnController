@@ -770,6 +770,20 @@ A fault is meant to be unpleasant and to carry through a wall, and it continues
 until the fault is acknowledged, because a fault that stopped announcing itself
 is a fault nobody heard.
 
+Acknowledging is a press of the encoder, and it does two things in order:
+`kiln_app_silence_alarm` stops the buzzer, then `kiln_app_clear_fault` tries to
+clear the latch. The first always succeeds; the second is `SWR-SAF-18`'s to
+refuse. So a fault whose condition persists (the door still open, the kiln still
+too hot, a welded contactor that is never clearable) stays latched, keeps the
+heat off and keeps its screen, but stops sounding once somebody has heard it.
+The silence belongs to that fault code: a different fault latching afterwards
+sounds again. The fault screen shows an inverted ALARM SILENCED (ALARM STUMM)
+on its bottom row while that is so, so the next person to walk up knows
+somebody has heard it; the cause text is packed at the font's 8 px pitch so the
+longest one still finishes above that row. With no fault up, the same press ends the completion chirps early
+instead of opening the menu. Silencing is local only, like acknowledging
+(`SWR-WEB-26`).
+
 The table and the stepper are in `kiln_core/alarmptn`, with no clock and no
 hardware, so the rhythms are host-tested and the comparison between them is
 asserted rather than described (`SWA-01`, `SWA-02`). The adapter sets a pin and

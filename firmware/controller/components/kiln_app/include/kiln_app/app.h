@@ -140,6 +140,11 @@ typedef struct {
     /* SWR-RUN-06 */
     bool     complete_pending;
 
+    /* SWR-SAF-20: the fault the operator silenced with the acknowledge button.
+     * The buzzer stays quiet while this is the latched fault, and sounds again
+     * when a different one latches.  KILN_FAULT_NONE when nothing is silenced. */
+    kiln_fault_t alarm_silenced_fault;
+
     /* --- logging (FR-LOG) --------------------------------------------- */
     uint8_t  log_q[KILN_APP_LOG_QUEUE][KILN_LOG_RECORD_BYTES];
     uint16_t log_head, log_tail;
@@ -214,6 +219,17 @@ kiln_err_t kiln_app_resume(kiln_app_t *app);
 kiln_err_t kiln_app_abort(kiln_app_t *app);
 kiln_err_t kiln_app_ack_segment(kiln_app_t *app);
 kiln_err_t kiln_app_clear_fault(kiln_app_t *app);
+
+/* SWR-SAF-20: the acknowledge button silences the buzzer.  Always allowed, and
+ * separate from clearing: a fault SWR-SAF-18 refuses to clear (the door still
+ * open, the kiln still too hot, a welded contactor) stays latched and on the
+ * screen, but its alarm has been heard and need not go on until the condition
+ * goes.  A different fault latching afterwards sounds again.  Also ends the
+ * completion chirps early.  KILN_OK when nothing was sounding. */
+kiln_err_t kiln_app_silence_alarm(kiln_app_t *app);
+
+/* Whether the buzzer is currently meant to be sounding, for the panel. */
+bool kiln_app_alarm_sounding(const kiln_app_t *app);
 kiln_err_t kiln_app_manual(kiln_app_t *app, uint16_t duty_permille);
 kiln_err_t kiln_app_autotune(kiln_app_t *app, float setpoint_c);
 kiln_err_t kiln_app_idle(kiln_app_t *app);
