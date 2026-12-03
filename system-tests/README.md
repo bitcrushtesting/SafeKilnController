@@ -106,7 +106,7 @@ cd system-tests
 uv run pytest                     # offline: the decoders and analysis, no hardware
 
 uv run --group bench --with-editable ./fixtureaction pytest -m bench \
-    --fixture-port /dev/cu.usbmodem1303 --dut-url http://safekiln.local
+    --fixture-port /dev/cu.usbmodem1303 --dut-url http://kiln.local
 ```
 
 The offline tests check the analysis against things it cannot agree with by

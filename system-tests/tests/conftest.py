@@ -26,7 +26,7 @@ def pytest_addoption(parser):
     )
     g.addoption(
         "--dut-url",
-        default=os.environ.get("SAFEKILN_URL", "http://safekiln.local"),
+        default=os.environ.get("SAFEKILN_URL", "http://kiln.local"),
         help="the DUT's web interface (or SAFEKILN_URL)",
     )
     g.addoption(
