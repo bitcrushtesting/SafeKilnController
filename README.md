@@ -230,16 +230,45 @@ Details and rationale are in
 
 ### Wiring
 
-![Wiring diagram: mains in through -X1 to -X3, the 2-pole relay -K1, the SSR -V1 and the current transformer on L out to the kiln elements; the 12 V supply -G1 feeding the board, which drives the relay coil and the SSR input and reads the CT, the lid switch and both thermocouples](docs/images/wiring.svg)
+![Wiring diagram: supply L and N through an M20 gland into twin ferrules at the 12 V supply -G1, on through the 2-pole relay -K1 on flat receptacles; L through the SSR -V1 and the current transformer to the kiln elements, N from -K1 to the kiln; PE from supply and kiln joined with the heatsink bond in a WAGO lever connector -X1; -G1 feeding the board, which drives the relay coil and the SSR input and reads the CT, the lid switch and both thermocouples through three M12 glands](docs/images/wiring.svg)
 
 The relay breaks both L and N, so a reversed plug cannot leave the elements
 live. The SSR switches L, and the current transformer sits downstream of both.
-The terminal-by-terminal wiring tables, the parts and the two-part wall-mount
-housing are in [`hardware/enclosure/README.md`](hardware/enclosure/README.md#wiring).
+There are no terminal blocks and no fuse in the housing: L and N split with
+twin ferrules at -G1's input terminals, every relay tab takes a 6.3 mm flat
+receptacle, the kiln's L lands directly on -V1, and PE from the supply, the
+kiln and the heatsink meet in a 3-way lever connector. The upstream 16 A
+breaker is therefore the only overcurrent protection, for -G1's branch too, so
+that branch is wired in 1.5 mm². The parts are in [`housing/BOM.md`](housing/BOM.md);
+the diagram is drawn by [`tools/wiring_diagram.py`](tools/wiring_diagram.py).
 
 The full board schematic is exported as
 [`docs/hardware/safekiln-schematic.pdf`](docs/hardware/safekiln-schematic.pdf);
 the source is [`hardware/safekiln.kicad_sch`](hardware/safekiln.kicad_sch).
+
+### Housing
+
+![The housing from the front: the printed hood with the knob and the display window on top of the 230 V base, and the SSR's heatsink on the right](docs/images/housing-front.png)
+
+A table-top box of **152.8 × 109.4 × 104 mm**, plus the SSR's heatsink on the
+right, printed in three parts and stacked in two layers. The **base** carries
+everything at 230 V: the 12 V supply, the 2-pole relay, the SSR with its base
+plate through the wall onto the heatsink, and a lever connector for PE. A
+screwed **barrier** plate closes it, and the controller board hangs from the
+roof of the **hood** above it, which is SELV only. The display plugs straight
+onto the board under a window in the roof, beside the knob.
+
+![The housing with the hood, barrier and base drawn see-through: the board and display under the roof, the supply and relay in the base, the SSR on the heatsink](docs/images/housing-inside.png)
+
+![The housing from the back: two M20 mains glands in the base, three M12 sensor glands in the hood, the vents in the left wall and the USB-C opening](docs/images/housing-back.png)
+
+All cables enter at the back: supply and kiln through two **M20** glands in
+the base, the two thermocouples and the lid switch through three **M12**
+glands in the hood. The model is [`housing/safekiln.sc`](housing/safekiln.sc),
+ready-to-print files are in [`housing/print/`](housing/print/), and everything
+that is not on the PCBA is in the [BOM](housing/BOM.md). Print the base and
+barrier in a flame-retardant grade (ASA-FR, PC-FR or PC/ABS V-0): they hold or
+separate mains.
 
 ## Credit
 
