@@ -57,17 +57,55 @@ name to correct once the part is in hand.
 
 ## 5. Fasteners
 
-| Item | Qty | Part | Where |
+Every machine screw is an **Allen (hex socket) screw**, A2 stainless or 8.8
+zinc-plated, so the whole box goes together with three hex keys: **2 mm,
+2.5 mm and 3 mm**.
+
+### Heat-set inserts
+
+Pressed in with a soldering iron at the plastic's printing temperature,
+before any device goes in. The holes in the model are sized for them.
+
+| Item | Qty | Insert | Hole in the model | Where |
+|---|---|---|---|---|
+| F1 | 10 | Heat-set insert **M3**, brass, about 4.6 mm outside, **5.5 mm long or less** (e.g. ruthex RX-M3x5.7 or a 5 mm M3 insert) | Ø 4.2 × 5.5 mm deep (`insert_d`, `insert_h`) | 4 in the base's corner columns (hood screws), 2 in the base's middle columns (barrier screws), 4 in -G1's bosses |
+| F2 | 2 | Heat-set insert **M4**, brass, about 6 mm outside, **6 mm long or less** | Ø 5.6 × 6 mm deep (`insert4_d`, `insert4_h`) | -K1's two bosses. **CHECK**: the common 8.1 mm M4 insert is too long: the hole already reaches 1 mm into the base's 2.4 mm floor, so a longer insert would come out underneath |
+
+### Allen screws and washers
+
+| Item | Qty | Screw | Key | Into | Where |
+|---|---|---|---|---|---|
+| F3 | 4 | **M3 × 35**, ISO 4762 cylinder head | 2.5 mm | F1 | Hood through the barrier into the base's corner columns. Head sits in the hood's 6.5 × 3.5 mm counterbore |
+| F4 | 2 | **M3 × 8**, ISO 10642 countersunk | 2 mm | F1 | Barrier into the base's middle columns, flush in the 90° countersink |
+| F5 | 4 | **M3 × 8**, ISO 4762, + M3 washer ISO 7089 | 2.5 mm | F1 | -G1 to its bosses. **CHECK** against -G1's flange thickness |
+| F6 | 2 | **M4 × 10**, ISO 4762, + M4 washer ISO 7089 | 3 mm | F2 | -K1's flange slots (4.5 mm wide, so the washer is needed) |
+| F7 | 4 | **M4 × 8**, ISO 4762, + M4 washer ISO 7089 | 3 mm | -E1, tapped M4 | From inside, through the base wall into the heatsink. 8 mm keeps the thread inside -E1's 5 mm base |
+| F8 | 2 | **M4 × 12**, ISO 4762, + M4 washer ISO 7089 | 3 mm | -E1, tapped M4 | -V1's mounting holes onto -E1. **CHECK** the length against -V1's flange: at least 5 mm of thread in -E1, without reaching the fins' side |
+| F9 | 1 | **M4 × 8**, ISO 4762, + toothed lock washer DIN 6798 A + M4 ring lug for 2.5 mm² | 3 mm | -E1, tapped M4 | PE bond onto -E1. The toothed washer cuts through the anodising |
+
+Totals to order:
+
+| Size | Qty |
+|---|---|
+| M3 × 35 ISO 4762 | 4 |
+| M3 × 8 ISO 4762 | 4 |
+| M3 × 8 ISO 10642 | 2 |
+| M4 × 8 ISO 4762 | 5 |
+| M4 × 10 ISO 4762 | 2 |
+| M4 × 12 ISO 4762 | 2 |
+| Washer M3 ISO 7089 | 4 |
+| Washer M4 ISO 7089 | 8 |
+| Toothed lock washer M4 DIN 6798 A | 1 |
+| Heat-set insert M3 | 10 |
+| Heat-set insert M4 | 2 |
+
+Buy a few spares of each: an insert pressed in crooked is drilled out, not
+reused.
+
+### Screws for plastic (no insert)
+
+| Item | Qty | Screw | Where |
 |---|---|---|---|
-| F1 | 10 | Heat-set insert **M3**, Ø 4.2 hole, 5.5 mm long | 4 in the base's rim, 2 in the base's middle columns (barrier), 4 in -G1's bosses |
-| F2 | 2 | Heat-set insert **M4**, Ø 5.6 hole, 6 mm long | -K1's bosses |
-| F3 | 4 | **M3 × 35** socket head, ISO 4762 | Hood through the barrier into the rim inserts (counterbored 6.5 × 3.5 mm in the hood) |
-| F4 | 2 | **M3 × 8** countersunk, ISO 10642 | Barrier into the middle-column inserts |
-| F5 | 4 | **M3 × 8** pan or socket head, with washer | -G1 to its bosses. **CHECK** against -G1's flange thickness |
-| F6 | 2 | **M4 × 10** pan head, with washer | -K1's flange slots |
-| F7 | 4 | **M4 × 8**, with washer | Base wall into -E1's tapped holes. Keep the thread inside -E1's 5 mm base |
-| F8 | 2 | **M4**, length to suit -V1's flange, with washer | -V1 to -E1. **CHECK** -V1's flange thickness |
-| F9 | 1 | **M4 × 8** + serrated washer + M4 ring lug for 2.5 mm² | PE bond onto -E1 |
 | F10 | 3 | Self-tapping screw for plastics, **3 mm × 8** (e.g. PT/Delta-PT 30 × 8) | Board to the roof standoffs at H1, H3, H4 (Ø 2.5 pilot). H2 has no standoff: the display sits over it |
 | F11 | 4 | Self-tapping screw for plastics, **2.5 mm × 5** | S1 to its four roof bosses (Ø 2.1 pilot). **CHECK** the module's hole size |
 
